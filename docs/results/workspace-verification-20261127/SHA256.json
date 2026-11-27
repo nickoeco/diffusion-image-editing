@@ -1,0 +1,11 @@
+{
+  "checks.json": "6e2589d39320cb296bd1420a629ffa95d7f750f36889bc3ab4530e17f063e1e5",
+  "flux_edit_image/output.png": "b31a36fdd2195fc06666fc57e680c5f686deaad7e6d1a9d06fc9ed0dcfe9cd3e",
+  "flux_edit_image/report.json": "7811b86d459ae34b9d7195e0dad6b0c62d046311ab76d3b2d4e8847540a6ff35",
+  "flux_generate/output.png": "825b7ccf109e023d77b0208c0cd898e923d9d88063e474076e8afe77f8d9ae30",
+  "flux_generate/report.json": "087e188dc5c3a5169256730634fa93b7b03c327678fc5b5884c47ef351bece62",
+  "sdxl_generate/output.png": "7697f4a802f5714754bec713c03c01cac63cfa88bee397f77c12a885bb788f65",
+  "sdxl_generate/report.json": "5548b642cb15de121df13ad86bc8fa55b2f7b9d979c1a2036e7dd52fe469da90",
+  "sdxl_img2img/output.png": "7b7666f2820bfdafb51792a52562e68609fa0167db82ae1e6917270482d6f8b4",
+  "sdxl_img2img/report.json": "b15a551f7bd0cbf6dc3c0ab6b92457a1c2fdad311ddfc707d774aae6ca2a0988"
+}

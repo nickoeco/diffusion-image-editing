@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-27",
+  "timezone": "America/Los_Angeles",
+  "pytest": {
+    "passed": 409,
+    "skipped": 0,
+    "warnings": 33,
+    "seconds": 171.52,
+    "flags": [
+      "--run-demo",
+      "--run-gpu",
+      "--run-integration"
+    ]
+  },
+  "sdxl_historical_artifact_hashes": {
+    "checked": 19,
+    "mismatches": 0
+  },
+  "sd_environment_unchanged_by_flux_repair": true,
+  "sd_packages": {
+    "torch": "2.5.1+cu124",
+    "diffusers": "0.35.1",
+    "transformers": "4.44.2",
+    "accelerate": "1.0.1",
+    "Pillow": "11.3.0",
+    "gradio": "5.49.1"
+  },
+  "runs": [
+    {
+      "case": "sdxl_generate",
+      "output_sha256": "7697f4a802f5714754bec713c03c01cac63cfa88bee397f77c12a885bb788f65",
+      "label": "fresh technical worker/bridge smoke; not semantic acceptance"
+    },
+    {
+      "case": "sdxl_img2img",
+      "output_sha256": "7b7666f2820bfdafb51792a52562e68609fa0167db82ae1e6917270482d6f8b4",
+      "label": "fresh technical worker/bridge smoke; not semantic acceptance"
+    },
+    {
+      "case": "flux_generate",
+      "output_sha256": "825b7ccf109e023d77b0208c0cd898e923d9d88063e474076e8afe77f8d9ae30",
+      "label": "fresh technical worker/bridge smoke; not semantic acceptance"
+    },
+    {
+      "case": "flux_edit_image",
+      "output_sha256": "b31a36fdd2195fc06666fc57e680c5f686deaad7e6d1a9d06fc9ed0dcfe9cd3e",
+      "label": "fresh technical worker/bridge smoke; not semantic acceptance"
+    }
+  ],
+  "limitations": [
+    "No fresh browser interaction was performed in this audit; historical browser evidence remains separate.",
+    "Native SDXL browser download completion remains unconfirmed.",
+    "No semantic acceptance ratings were assigned or changed."
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "backend": "FLUX.2 Klein 4B protected INT8 reference",
+  "run_id": "0c740c43dbe346e99c31cce1e22034d7",
+  "request": {
+    "operation": "Generate",
+    "prompt": "A photograph of a red ceramic mug on a wooden table, soft daylight, a plain neutral background.",
+    "width": 512,
+    "height": 512,
+    "seed": 42,
+    "fit_reference": false
+  },
+  "settings_digest": "fa3e7104a4146feee72a9d9f44c478b8fd9ad7a02c5ed28126636d36b084712c",
+  "worker": {
+    "model_id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "source_dir": "models/FLUX.2-klein-4B",
+    "reuse_dir": "models/FLUX.2-klein-base-4B",
+    "quantized_dir": "models/FLUX.2-klein-4B-int8-protected",
+    "transformer_skip_modules": [
+      "time_guidance_embed",
+      "double_stream_modulation_img",
+      "double_stream_modulation_txt",
+      "single_stream_modulation",
+      "x_embedder",
+      "context_embedder",
+      "norm_out",
+      "proj_out"
+    ],
+    "is_distilled": true,
+    "quantization": "bitsandbytes-int8",
+    "quantized_components": [
+      "transformer",
+      "text_encoder"
+    ],
+    "compute_dtype": "bfloat16",
+    "cpu_offload": true,
+    "num_inference_steps": 4,
+    "guidance_scale": 1.0,
+    "seed": 42,
+    "height": 512,
+    "width": 512,
+    "prompt": "A photograph of a red ceramic mug on a wooden table, soft daylight, a plain neutral background.",
+    "output_dir": "outputs/flux-klein-int8",
+    "label": "built-in reference; not the custom DDIM editor",
+    "run_directory": "C:\\Users\\LX322\\Documents\\ChatGPT\\Diffusion Model\\outputs\\flux-runtime-repair-20261127\\bridge\\flux\\0c740c43dbe346e99c31cce1e22034d7\\run",
+    "input_image": null,
+    "saved_input_sha256": null,
+    "int8_linear_layers": {
+      "transformer": 100,
+      "text_encoder": 252
+    },
+    "gpu": "NVIDIA GeForce RTX 4080 Laptop GPU",
+    "text_encoder_lifecycle": "INT8 prompt encoding, then released before Transformer loading",
+    "inference_seconds": 4.271190200001001,
+    "total_seconds": 17.258310200006235,
+    "peak_allocated_GiB": 7.406888961791992,
+    "peak_reserved_GiB": 8.15625,
+    "output_sha256": "825b7ccf109e023d77b0208c0cd898e923d9d88063e474076e8afe77f8d9ae30",
+    "software": {
+      "torch": "2.11.0+cu128",
+      "diffusers": "0.40.0",
+      "transformers": "5.15.0",
+      "bitsandbytes": "0.50.1",
+      "accelerate": "1.14.0"
+    }
+  },
+  "wall_seconds": 35.900237199966796,
+  "output_sha256": "825b7ccf109e023d77b0208c0cd898e923d9d88063e474076e8afe77f8d9ae30",
+  "input_sha256": null,
+  "reference_preprocessing": null,
+  "original_input_sha256": null,
+  "capabilities": [
+    "text-to-image",
+    "instruction image editing"
+  ],
+  "note": "Reference backend; does not implement custom DDIM or masked inpainting/outpainting."
+}
