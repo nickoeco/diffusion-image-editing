@@ -1,0 +1,11 @@
+{
+  "mode": "img2img",
+  "prompt": "a photograph of a blue ceramic coffee cup on a wooden table, soft daylight",
+  "negative_prompt": "",
+  "width": 600,
+  "height": 400,
+  "steps": 20,
+  "guidance": 5,
+  "strength": 0.65,
+  "seed": 42
+}

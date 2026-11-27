@@ -1,0 +1,14 @@
+[
+  {
+    "level": "warn",
+    "message": "Method not implemented.",
+    "timestamp": "2026-11-21T15:18:13.025Z",
+    "url": "http://127.0.0.1:7864/assets/index-BvFm9VBJ.js"
+  },
+  {
+    "level": "error",
+    "message": "Response",
+    "timestamp": "2026-11-21T15:18:15.932Z",
+    "url": "http://127.0.0.1:7864/assets/index-BvFm9VBJ.js"
+  }
+]

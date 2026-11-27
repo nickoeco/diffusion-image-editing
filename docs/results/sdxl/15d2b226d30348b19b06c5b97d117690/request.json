@@ -1,0 +1,11 @@
+{
+  "mode": "generate",
+  "prompt": "a photograph of a red apple on a wooden table, natural daylight",
+  "negative_prompt": "",
+  "width": 1024,
+  "height": 1024,
+  "steps": 20,
+  "guidance": 5,
+  "strength": 0.65,
+  "seed": 42
+}

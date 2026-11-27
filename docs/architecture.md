@@ -1,5 +1,11 @@
 # Architecture
 
+SDXL Base 1.0 is a separate component adapter and worker backend. Its dual-CLIP
+conditioning and size IDs feed the existing custom DDIM generation/forward-noising
+orchestrators without modifying SD 1.5 mathematics. The UI shares the inference
+lock with SD/FLUX, releases cached SD components, and starts an offline worker
+that exits after each request. See [SDXL](sdxl.md).
+
 Phase 0 establishes a small pretrained boundary: `SDBackend.load(ProjectConfig)`
 returns tokenizer, text encoder, VAE, U-Net, scheduler, device, dtype and configuration.
 It loads components directly, freezes parameters and enters eval mode. It performs

@@ -1,5 +1,12 @@
 # Development roadmap
 
+User-directed SDXL integration, November 21: add a separate Base 1.0 backend
+with dual-CLIP conditioning and size IDs, reusing our custom DDIM generation and
+forward-noising code. Expose generation and Img2Img in an offline worker UI;
+retain SD 1.5/FLUX routes and all existing gates. See [SDXL](sdxl.md) for executed
+validation and remaining limits. Refiner, SDXL inversion/calibration and dedicated
+SDXL masked-checkpoint studies are outside this integration.
+
 Demo maintenance, November 18: explicit automatic resizing/padding and aligned
 mask transforms are implemented at the UI/service boundary. See
 [image fitting](demo-image-fit.md) for validation and the pending browser check.

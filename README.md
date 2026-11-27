@@ -1,5 +1,10 @@
 # Diffusion-Based Image Editing
 
+**SDXL:** a separate SDXL Base 1.0 page supports generation and traditional
+forward-noising Img2Img with our existing custom DDIM sampler and manual CFG.
+It adds dual CLIP conditioning, an FP32 VAE and sequential component placement.
+See [SDXL setup, commands and verification](docs/sdxl.md).
+
 **FLUX Gradio reference:** the UI now includes a separate **FLUX** page for the
 locally prepared distilled Klein 4B protected INT8 model. It supports generation
 and instruction image editing, with progress, PNG/JSON/ZIP downloads and explicit

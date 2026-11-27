@@ -1,0 +1,127 @@
+{
+  "backend": "sdxl_base_1_0",
+  "method": "custom_ddim_eta0_cfg",
+  "config": {
+    "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+    "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+    "device": "cuda",
+    "precision": "auto",
+    "local_files_only": true,
+    "cache_dir": ".cache/huggingface",
+    "seed": 42,
+    "log_level": "INFO"
+  },
+  "run_id": "dad7842c768f43c6aceb13ecc45252bc",
+  "request": {
+    "mode": "img2img",
+    "prompt": "a photograph of a blue ceramic coffee cup on a wooden table, soft daylight",
+    "negative_prompt": "",
+    "width": 600,
+    "height": 400,
+    "steps": 20,
+    "guidance": 5,
+    "strength": 0.65,
+    "seed": 42
+  },
+  "license": "CreativeML Open RAIL++-M",
+  "model_load_seconds": 4.271641400002409,
+  "compute_seconds": 9.992385899997316,
+  "timesteps": [
+    601,
+    551,
+    501,
+    451,
+    401,
+    351,
+    301,
+    251,
+    201,
+    151,
+    101,
+    51,
+    1,
+    -1
+  ],
+  "reverse_steps": 13,
+  "unet_forward_calls": 13,
+  "unet_batch_elements": 26,
+  "conditioning": {
+    "hidden_states": "concatenated penultimate layers from both CLIPs",
+    "pooled": "projected encoder-2 text_embeds",
+    "cfg_order": "unconditional,conditional",
+    "empty_negative": "zero token and pooled embeddings",
+    "time_ids": [
+      400,
+      600,
+      0,
+      0,
+      400,
+      600
+    ]
+  },
+  "scheduler": {
+    "checkpoint": "EulerDiscreteScheduler",
+    "grid": "DDIMScheduler leading, steps_offset=1",
+    "solver": "custom DDIM eta=0",
+    "clean_alpha": 1.0,
+    "clean_timestep": -1
+  },
+  "noise": {
+    "device": "cpu",
+    "dtype": "float32",
+    "sha256": "645616dbf159acfaf06e479f37a466f548a7e66b8c75464a6014d4e3e87ec415"
+  },
+  "runtime": {
+    "device": "cuda",
+    "neural_dtype": "torch.float16",
+    "vae_dtype": "torch.float32",
+    "weight_files": "FP16 U-Net/CLIPs; original FP32 VAE",
+    "placement": "sequential component offload",
+    "peak_cuda_allocated_bytes": 5367458816
+  },
+  "output_png_sha256": "ca0fd882d09f3958477867a77d380012fd6552b5c9571cf743405e6c68ec0ec1",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "executable": "C:\\Users\\LX322\\Documents\\ChatGPT\\Diffusion Model\\.venv\\Scripts\\python.exe",
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "torchvision": "0.20.1+cu124",
+      "diffusers": "0.35.1",
+      "transformers": "4.44.2",
+      "accelerate": "1.0.1",
+      "safetensors": "0.6.2",
+      "huggingface-hub": "0.34.4",
+      "Pillow": "11.3.0",
+      "numpy": "1.26.4",
+      "opencv-python": null,
+      "matplotlib": "3.10.7",
+      "scikit-image": "0.25.2",
+      "gradio": "5.49.1",
+      "pytest": "8.4.2",
+      "PyYAML": "6.0.2"
+    },
+    "nvidia_smi": "name, memory.total [MiB], memory.free [MiB], driver_version\nNVIDIA GeForce RTX 4080 Laptop GPU, 12282 MiB, 8290 MiB, 596.21",
+    "torch": {
+      "version": "2.5.1+cu124",
+      "cuda_build": "12.4",
+      "cuda_available": true,
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4080 Laptop GPU",
+          "free_bytes": 9639559168,
+          "total_bytes": 12878086144
+        }
+      ]
+    }
+  },
+  "metrics": null,
+  "acceptance": "Technical smoke only; semantic acceptance has not been established.",
+  "input_png_sha256": "bc7c679e93a04b35aef5c5d644f0293d6aac8df7ccbba06f1d5bdddc0285050b",
+  "source_comparison": {
+    "psnr_db": 16.173065390701346,
+    "ssim": 0.3929906189441681,
+    "note": "Source similarity is not semantic editing acceptance."
+  }
+}

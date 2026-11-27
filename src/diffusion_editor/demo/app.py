@@ -20,7 +20,7 @@ def _integer(value: Any, name: str) -> int:
 
 
 def create_app(config: ProjectConfig | None = None, output_dir: str | Path = "outputs/demo",
-               *, service: Any = None, flux_service: Any = None,
+               *, service: Any = None, flux_service: Any = None, sdxl_service: Any = None,
                flux_python: str | Path | None = None, flux_config: str | Path | None = None) -> Any:
     import gradio as gr
     from PIL import Image
@@ -30,6 +30,9 @@ def create_app(config: ProjectConfig | None = None, output_dir: str | Path = "ou
     from diffusion_editor.demo.ui_state import CONTROL, DDIM, EDIT, VAE, default_outputs, layout_css, output_choices, validate_outputs
 
     service = service or DemoService(config or ProjectConfig(), output_dir)
+    if sdxl_service is None:
+        from diffusion_editor.demo.sdxl_service import SDXLDemoService
+        sdxl_service = SDXLDemoService(service)
     if flux_service is None:
         from diffusion_editor.demo.flux_service import FluxDemoService
         flux_service = FluxDemoService(service, python=flux_python, config_path=flux_config)
@@ -220,7 +223,7 @@ def create_app(config: ProjectConfig | None = None, output_dir: str | Path = "ou
     from diffusion_editor.demo.workspace import WORKSPACE_CSS, build_workspace
     with gr.Blocks(title="Diffusion Image Editor", analytics_enabled=False, css=WORKSPACE_CSS,
                    theme=gr.themes.Soft(primary_hue="cyan", neutral_hue="slate")) as demo:
-        build_workspace(gr, service, coffee, coffee_mask, flux_service=flux_service)
+        build_workspace(gr, service, coffee, coffee_mask, flux_service=flux_service, sdxl_service=sdxl_service)
         # Keep the established API adapters and their parameter/output order. They
         # share the same service/lock, but do not appear in task navigation.
         with gr.Tabs(selected="local", elem_id="generation-tabs", visible=False):

@@ -16,6 +16,16 @@ existing work. Explain major architectural or dependency changes before making t
 
 ## Scope and implementation constraints
 
+- User-directed SDXL integration (2026-11-21): expose SDXL Base 1.0 separately,
+  using the existing custom DDIM generation and forward-noising algorithms.
+  Pin `configs/sdxl-base.yaml`. Preserve dual penultimate CLIP states, projected
+  encoder-2 pooled text, six size/crop IDs, unconditional-first CFG and the
+  documented zero convention for empty negative prompts. Keep the FP32 VAE and
+  sequential component placement. UI workers are offline, share the inference
+  lock and exit per request. Do not silently resize inputs, use built-in SDXL
+  pipelines in production or confuse technical smoke with semantic acceptance.
+  See `docs/sdxl.md` for setup, verified capabilities and remaining limits.
+
 - User-directed FLUX Gradio integration (2026-11-19): expose the verified distilled
   Klein 4B protected INT8 reference as a separate UI backend for generation and
   instruction image editing. Its explicitly labelled reference script may use

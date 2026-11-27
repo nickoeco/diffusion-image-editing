@@ -1,0 +1,20 @@
+{
+  "output.png": {
+    "bytes": 1427194,
+    "sha256": "7697f4a802f5714754bec713c03c01cac63cfa88bee397f77c12a885bb788f65"
+  },
+  "run.zip": {
+    "bytes": 1430152,
+    "sha256": "b2c93214eda444227ef108a6b355064ffbbe4716e094a7e6ab2ceeddbf8d7cf4"
+  },
+  "report.json": {
+    "bytes": 3470,
+    "sha256": "a06a5f8f4029c24a9f997ddbac1b7e754bc991594effc49c6d16b913597061a0"
+  },
+  "archive_entries": [
+    "output.png",
+    "report.json",
+    "request.json",
+    "worker.log"
+  ]
+}

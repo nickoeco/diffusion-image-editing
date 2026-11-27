@@ -1,5 +1,10 @@
 # Experiments
 
+The separate [SDXL integration](sdxl.md) uses the pinned official Base 1.0
+checkpoint and custom DDIM. Its technical loading/generation/Img2Img smoke checks
+are independent of the twelve-case semantic acceptance study. They do not
+replace failed SD 1.5 outcomes or establish semantic editing improvement.
+
 The November 18 demo-only [image-fitting checks](demo-image-fit.md) validate
 geometry and input handling. They do not alter frozen research inputs, calibration
 settings, semantic acceptance cases or existing study metrics.

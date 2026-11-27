@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-21",
+  "timezone": "America/Los_Angeles",
+  "url": "http://127.0.0.1:7864/",
+  "browser": "ChatGPT in-app browser",
+  "scope": "SDXL technical browser verification; no semantic acceptance ratings",
+  "overall": "Core browser flows passed; native download completion remains unconfirmed",
+  "checks": [
+    {"name": "Separate SDXL tab and Generate defaults", "result": "passed"},
+    {"name": "Real 1024x1024 generation from browser", "result": "passed", "run_id": "15d2b226d30348b19b06c5b97d117690"},
+    {"name": "Visible custom DDIM sampling progress", "result": "passed", "observed": "2 reverse updates completed - 30.5%"},
+    {"name": "Generated image, literal executed settings and report rendered", "result": "passed"},
+    {"name": "Img2Img mode exposes input and strength", "result": "passed"},
+    {"name": "Mismatched dimensions report an error and retain prior generation", "result": "passed", "observed": "Input is 600x400; set matching output dimensions or explicitly resize the input"},
+    {"name": "Remove image and upload coffee PNG through file chooser", "result": "passed"},
+    {"name": "Real 600x400 Img2Img from uploaded image", "result": "passed", "run_id": "dad7842c768f43c6aceb13ecc45252bc"},
+    {"name": "Img2Img output image fully loaded at original dimensions", "result": "passed", "natural_width": 600, "natural_height": 400},
+    {"name": "Seed change displays stale-settings notice while retaining executed seed 42", "result": "passed", "control_seed": 43, "executed_seed": 42},
+    {"name": "FLUX tab and return preserve SDXL output and settings", "result": "passed", "other_backend_inference": "not executed"},
+    {"name": "Empty prompt fails without overwriting completed Img2Img output", "result": "passed"},
+    {"name": "PNG, JSON and ZIP download controls rendered", "result": "passed"},
+    {"name": "Browser-observed generation download URLs return valid files over HTTP", "result": "passed", "evidence": "download-http-checks.json"},
+    {"name": "Native browser download completion", "result": "unconfirmed", "reason": "downloadMedia timed out; a JSON link click also produced no download event within ten seconds. HTTP file integrity is a separate passed check."},
+    {"name": "Semantic blue-cup recoloring", "result": "not accepted", "reason": "The output cup and saucer remain red/brown. This technical smoke is not a twelve-case acceptance study."}
+  ],
+  "console": {"evidence": "browser-warnings.json", "note": "One Method not implemented warning and one Response error were captured. They were retained; their cause was not established. Completed generation, upload and Img2Img flows were observed independently."},
+  "not_executed": ["SDXL masked/outpaint quality evaluation", "SDXL inversion/calibration", "SD1.5 and FLUX real model reruns", "SD1.5 painting regression", "semantic holdout review"]
+}

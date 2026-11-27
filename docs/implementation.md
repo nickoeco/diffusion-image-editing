@@ -1,5 +1,13 @@
 # Implementation status and mathematical contracts
 
+The SDXL adapter concatenates both CLIPs' penultimate hidden states, uses the
+second encoder's projected pooled output and supplies six original/crop/target
+size IDs. It inherits the existing custom generation and forward-noising
+implementations. Empty negative text gives zero token/pooled states. The initial
+SDXL UI exposes generation and Img2Img; inversion/calibration are not exposed.
+Components move sequentially between CPU and CUDA; the VAE remains FP32. See
+[SDXL contracts and evidence](sdxl.md).
+
 Phases 1–7 implement VAE/text conditioning, DDIM inversion, reverse sampling,
 manual CFG, reconstruction, global/local editing, Gradio and reproducible evaluation.
 `models/sd_backend.py::SDBackend.load` loads model configuration and weights;
