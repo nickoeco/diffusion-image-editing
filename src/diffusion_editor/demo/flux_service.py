@@ -22,6 +22,17 @@ ROOT = Path(__file__).resolve().parents[3]
 Progress = Callable[[float, str], None]
 
 
+def resolve_flux_python(python: str | Path | None = None) -> Path:
+    """Explicit CLI/environment settings win; prefer the project-local runtime."""
+    configured = python or os.environ.get("DIFFUSION_EDITOR_FLUX_PYTHON")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    local = ROOT / ".venv-flux/Scripts/python.exe"
+    if local.is_file():
+        return local.resolve()
+    return (ROOT.parent / "FLUX/.venv/Scripts/python.exe").resolve()
+
+
 @dataclass(frozen=True)
 class FluxRequest:
     operation: str
@@ -110,14 +121,14 @@ class FluxDemoService:
                  config_path: str | Path | None = None, worker_runner: Callable = run_worker,
                  timeout: float = 900) -> None:
         self.owner = owner
-        self.python = Path(python or os.environ.get("DIFFUSION_EDITOR_FLUX_PYTHON") or
-                           ROOT.parent / "FLUX/.venv/Scripts/python.exe").resolve()
+        self.python = resolve_flux_python(python)
         self.config_path = Path(config_path or ROOT / "configs/flux-klein-4b-int8.json").resolve()
         self.worker_runner, self.timeout = worker_runner, timeout
 
     def _configuration(self) -> dict:
         if not self.python.is_file():
-            raise ValueError("FLUX runtime was not found. Launch with --flux-python PATH or set DIFFUSION_EDITOR_FLUX_PYTHON.")
+            raise ValueError("FLUX runtime was not found. Prepare .venv-flux as described in docs/flux-gradio.md, "
+                             "or launch with --flux-python PATH / DIFFUSION_EDITOR_FLUX_PYTHON.")
         cfg = json.loads(self.config_path.read_text(encoding="utf-8"))
         if (cfg.get("model_id") != "black-forest-labs/FLUX.2-klein-4B" or cfg.get("is_distilled") is not True
                 or cfg.get("quantization") != "bitsandbytes-int8" or cfg.get("num_inference_steps") != 4

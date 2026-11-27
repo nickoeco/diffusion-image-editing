@@ -15,11 +15,12 @@ embeddings and the VAE, remain BF16. INT8 is not an all-tensor eight-bit convers
 ## Runtime and preparation
 
 The project's pinned SD1.5 environment does not provide FLUX.2 or Qwen3.
-Use a separate compatible runtime; do not upgrade `.venv` in place. The existing
-adjacent FLUX runtime can be used without changing its installed packages:
+Use a separate compatible runtime; do not upgrade `.venv` in place. The repaired
+project-local runtime can be used without changing the SD packages. See
+[isolated setup and verification](flux-gradio.md#restore-an-isolated-runtime):
 
 ```powershell
-$fluxPython = '..\FLUX\.venv\Scripts\python.exe'
+$fluxPython = '.\.venv-flux\Scripts\python.exe'
 & $fluxPython -B scripts/prepare_flux_klein_int8.py
 & $fluxPython -B scripts/run_flux_klein_int8_reference.py --run-gpu
 ```
@@ -43,7 +44,7 @@ GPU, sufficient host memory and free disk space. The first run includes export;
 subsequent runs reuse exported components. CUDA allocated/reserved peaks exclude
 other processes, display allocations and some driver memory.
 
-The available runtime currently reports Python 3.12.13, PyTorch 2.11.0+cu128,
+The historical November 19 runtime reported Python 3.12.13, PyTorch 2.11.0+cu128,
 Diffusers 0.40.0.dev0, Transformers 5.15.0, bitsandbytes 0.50.1 and Accelerate
 1.14.0. The runner records actual installed versions with each output. BF16 is
 the floating-point module dtype; bitsandbytes INT8 kernels may internally cast

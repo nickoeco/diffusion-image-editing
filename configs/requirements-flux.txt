@@ -1,0 +1,12 @@
+# Isolated FLUX worker only; never install into the SD1.5/SDXL .venv.
+# First install torch from https://download.pytorch.org/whl/cu128.
+# Then install this file in .venv-flux. Existing local model exports are reused.
+# The previous environment used an unidentified diffusers 0.40.0.dev0 checkout;
+# use the reproducible 0.40.0 release and verify the protected export on this runtime.
+torch==2.11.0+cu128
+diffusers==0.40.0
+transformers==5.15.0
+bitsandbytes==0.50.1
+accelerate==1.14.0
+Pillow==11.3.0
+numpy==1.26.4

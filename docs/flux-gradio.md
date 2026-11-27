@@ -12,18 +12,67 @@ Base weights and the rejected all-linear INT8 export remain available. See
 ## Launch and use
 
 Keep the existing SD1.5 environment unchanged. FLUX requires a separate compatible
-Python runtime; the currently available adjacent FLUX environment can be selected:
+Python runtime. The project-local `.venv-flux` is selected automatically when
+present, so all backends stay in the same Gradio interface:
 
 ```powershell
-.\.venv\Scripts\python.exe -m diffusion_editor.demo.app --port 7865 `
-  --flux-python '..\FLUX\.venv\Scripts\python.exe'
+.\.venv\Scripts\python.exe -m diffusion_editor.demo.app --port 7860
 ```
 
-Open `http://127.0.0.1:7865` and choose **FLUX**. The runtime can also be selected
-with `DIFFUSION_EDITOR_FLUX_PYTHON`; `--flux-config` selects the local FLUX JSON
+Open `http://127.0.0.1:7860` and choose **FLUX**. Interpreter selection order is
+explicit `--flux-python`, `DIFFUSION_EDITOR_FLUX_PYTHON`, project-local
+`.venv-flux/Scripts/python.exe`, then the historical adjacent
+`../FLUX/.venv/Scripts/python.exe`. Explicit settings are never silently replaced
+if their paths are invalid. `--flux-config` selects the local FLUX JSON
 configuration. No model is loaded on navigation. Models are offline-only and
 must have been prepared before launching a job. The UI never exports/updates
 checkpoints or installs dependencies.
+
+### Restore an isolated runtime
+
+The historical adjacent FLUX directory was absent during the November 27, 2026
+environment check. Recreate only the FLUX environment; do not upgrade the SD
+`.venv`. With `uv` and Python 3.12 installed, run from the project root:
+
+```powershell
+uv venv --python 3.12 .venv-flux
+uv pip install --python .venv-flux/Scripts/python.exe --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0+cu128
+uv pip install --python .venv-flux/Scripts/python.exe -r configs/requirements-flux.txt
+uv pip check --python .venv-flux/Scripts/python.exe
+```
+
+Only run the environment-creation command when `.venv-flux` is absent. The
+[requirements](../configs/requirements-flux.txt) pin Torch 2.11.0+cu128,
+Diffusers 0.40.0, Transformers 5.15.0, bitsandbytes 0.50.1 and Accelerate 1.14.0.
+The earlier unidentified Diffusers 0.40.0.dev0 checkout is historical evidence;
+the pinned release must be reverified against the protected export. This setup
+downloads software packages, not model weights, and never re-exports a checkpoint.
+The [tested Windows/Python 3.12/CUDA 12.8 constraints](../configs/constraints-flux-windows-py312-cu128.txt)
+record all 50 installed packages; add `-c configs/constraints-flux-windows-py312-cu128.txt`
+to the requirements-install command to reproduce their resolved versions.
+After changing worker selection, restart the existing demo process yourself so
+it reads the updated service code. No server is automatically stopped by setup.
+
+The November 27 repair used the existing Python 3.12.11 installation. Dependency
+consistency and imports of `Flux2KleinPipeline`, `Flux2Transformer2DModel` and
+`Qwen3ForCausalLM` passed, with CUDA and BF16 available. The isolated runtime uses
+the pinned 0.40.0 release, not the historical unidentified development checkout;
+bitwise reproduction of the older images is not claimed.
+
+Through the same `FluxDemoService` bridge used by Gradio, one 512x512 generation
+and one 512x512 instruction-editing request completed with the existing protected
+export, four steps and guidance 1. Both recorded 100/252 INT8 Transformer/text
+layers and worker completion. The lock was released after both requests and the
+SD `.venv` package versions matched the pre-repair snapshot. No model weights
+were downloaded or re-exported. Artifacts and logs are retained under
+`outputs/flux-runtime-repair-20261127/`, with `verification.json` associating the
+two run reports. This is runtime/bridge verification, not semantic acceptance.
+
+Focused worker-selection, lifecycle, workspace and HTTP regression checks passed
+**55 tests**, with six existing Gradio/Starlette deprecation warnings. The real
+checks above explicitly invoked the GPU worker; the synthetic HTTP tests alone
+are not evidence of model compatibility. No running user/main-thread demo process
+was restarted or terminated, and no acceptance ratings were changed.
 
 - **Generate:** enter a prompt, select output dimensions and seed, then run.
 - **Edit image:** upload a reference or load the coffee example, describe the
