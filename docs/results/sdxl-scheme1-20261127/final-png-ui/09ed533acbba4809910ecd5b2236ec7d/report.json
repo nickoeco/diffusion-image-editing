@@ -1,0 +1,177 @@
+{
+  "backend": "sdxl_base_1_0",
+  "method": "custom_ddim_eta0_cfg",
+  "config": {
+    "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+    "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+    "device": "cuda",
+    "precision": "auto",
+    "local_files_only": true,
+    "cache_dir": ".cache/huggingface",
+    "seed": 42,
+    "log_level": "INFO"
+  },
+  "run_id": "09ed533acbba4809910ecd5b2236ec7d",
+  "request": {
+    "mode": "img2img",
+    "prompt": "A realistic photograph of coffee in a red ceramic mug with a spoon on a red plate on a wooden table, soft daylight, one single handle",
+    "negative_prompt": "",
+    "width": 600,
+    "height": 400,
+    "steps": 30,
+    "guidance": 5,
+    "strength": 0.65,
+    "seed": 42,
+    "resize_input": true,
+    "resize_to_output": false
+  },
+  "license": "CreativeML Open RAIL++-M",
+  "model_load_seconds": 2.6524071999592707,
+  "compute_seconds": 6.640892100054771,
+  "timesteps": [
+    595,
+    562,
+    529,
+    496,
+    463,
+    430,
+    397,
+    364,
+    331,
+    298,
+    265,
+    232,
+    199,
+    166,
+    133,
+    100,
+    67,
+    34,
+    1,
+    -1
+  ],
+  "reverse_steps": 19,
+  "unet_forward_calls": 19,
+  "unet_batch_elements": 38,
+  "conditioning": {
+    "hidden_states": "concatenated penultimate layers from both CLIPs",
+    "pooled": "projected encoder-2 text_embeds",
+    "cfg_order": "unconditional,conditional",
+    "empty_negative": "zero token and pooled embeddings",
+    "time_ids": [
+      400,
+      600,
+      0,
+      0,
+      400,
+      600
+    ]
+  },
+  "scheduler": {
+    "checkpoint": "EulerDiscreteScheduler",
+    "grid": "DDIMScheduler leading, steps_offset=1",
+    "solver": "custom DDIM eta=0",
+    "clean_alpha": 1.0,
+    "clean_timestep": -1
+  },
+  "noise": {
+    "device": "cpu",
+    "dtype": "float32",
+    "sha256": "645616dbf159acfaf06e479f37a466f548a7e66b8c75464a6014d4e3e87ec415"
+  },
+  "runtime": {
+    "device": "cuda",
+    "neural_dtype": "torch.float16",
+    "vae_dtype": "torch.float32",
+    "weight_files": "FP16 U-Net/CLIPs; original FP32 VAE",
+    "placement": "sequential component offload",
+    "peak_cuda_allocated_bytes": 5367461888
+  },
+  "output_png_sha256": "dca0cb3160c6b7952de6a1063577046bc1c7ea330bfbd1cd223fcfdbc4fba6e6",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "executable": "C:\\Users\\LX322\\Documents\\ChatGPT\\Diffusion Model\\.venv\\Scripts\\python.exe",
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "torchvision": "0.20.1+cu124",
+      "diffusers": "0.35.1",
+      "transformers": "4.44.2",
+      "accelerate": "1.0.1",
+      "safetensors": "0.6.2",
+      "huggingface-hub": "0.34.4",
+      "Pillow": "11.3.0",
+      "numpy": "1.26.4",
+      "opencv-python": null,
+      "matplotlib": "3.10.7",
+      "scikit-image": "0.25.2",
+      "gradio": "5.49.1",
+      "pytest": "8.4.2",
+      "PyYAML": "6.0.2"
+    },
+    "nvidia_smi": "name, memory.total [MiB], memory.free [MiB], driver_version\nNVIDIA GeForce RTX 4080 Laptop GPU, 12282 MiB, 8222 MiB, 596.21",
+    "torch": {
+      "version": "2.5.1+cu124",
+      "cuda_build": "12.4",
+      "cuda_available": true,
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4080 Laptop GPU",
+          "free_bytes": 9639559168,
+          "total_bytes": 12878086144
+        }
+      ]
+    }
+  },
+  "metrics": null,
+  "acceptance": "Technical smoke only; semantic acceptance has not been established.",
+  "input_png_sha256": "bc7c679e93a04b35aef5c5d644f0293d6aac8df7ccbba06f1d5bdddc0285050b",
+  "prepared_input_png_sha256": "bc7c679e93a04b35aef5c5d644f0293d6aac8df7ccbba06f1d5bdddc0285050b",
+  "input_preprocessing": {
+    "source_size": [
+      600,
+      400
+    ],
+    "content_size": [
+      600,
+      400
+    ],
+    "canvas_size": [
+      600,
+      400
+    ],
+    "enabled": true,
+    "policy": "reference_shrink_pad",
+    "padding_right": 0,
+    "padding_bottom": 0,
+    "resize_filter": "none",
+    "padding_mode": "replicate_edge",
+    "anchor": "top_left",
+    "crop": null,
+    "alignment": 8,
+    "max_side": 1024,
+    "min_side": 64
+  },
+  "input_encoding": {
+    "prepared_image_size": [
+      600,
+      400
+    ],
+    "vae_spatial_factor": 8,
+    "encoded_latent_shape": [
+      1,
+      4,
+      50,
+      75
+    ],
+    "pixel_resize_before_encode": false,
+    "latent_resampling": false
+  },
+  "source_comparison": {
+    "psnr_db": 16.032484760024634,
+    "ssim": 0.3872082531452179,
+    "coordinate_space": "prepared_input_canvas",
+    "note": "Compared against the prepared input, including padding. Source similarity is not semantic editing acceptance."
+  }
+}

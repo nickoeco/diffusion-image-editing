@@ -1,0 +1,23 @@
+SDXL_PROGRESS {"fraction": 0.08, "message": "Loading pinned SDXL components"}
+SDXL_PROGRESS {"fraction": 0.22, "message": "Encoding dual CLIP conditioning and sampling with custom DDIM"}
+SDXL_PROGRESS {"fraction": 0.2683333333333333, "message": "Custom SDXL DDIM: 1 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.2866666666666667, "message": "Custom SDXL DDIM: 2 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.305, "message": "Custom SDXL DDIM: 3 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.32333333333333336, "message": "Custom SDXL DDIM: 4 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.3416666666666667, "message": "Custom SDXL DDIM: 5 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.36, "message": "Custom SDXL DDIM: 6 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.37833333333333335, "message": "Custom SDXL DDIM: 7 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.39666666666666667, "message": "Custom SDXL DDIM: 8 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.41500000000000004, "message": "Custom SDXL DDIM: 9 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.43333333333333335, "message": "Custom SDXL DDIM: 10 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.45166666666666666, "message": "Custom SDXL DDIM: 11 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.47000000000000003, "message": "Custom SDXL DDIM: 12 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.48833333333333334, "message": "Custom SDXL DDIM: 13 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.5066666666666667, "message": "Custom SDXL DDIM: 14 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.525, "message": "Custom SDXL DDIM: 15 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.5433333333333333, "message": "Custom SDXL DDIM: 16 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.5616666666666668, "message": "Custom SDXL DDIM: 17 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.5800000000000001, "message": "Custom SDXL DDIM: 18 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.5983333333333334, "message": "Custom SDXL DDIM: 19 reverse updates completed"}
+SDXL_PROGRESS {"fraction": 0.9, "message": "Saving image and reproducibility report"}
+SDXL_PROGRESS {"fraction": 1.0, "message": "SDXL complete"}

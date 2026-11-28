@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-27",
+  "timezone": "America/Los_Angeles",
+  "url": "http://127.0.0.1:7866/",
+  "scope": "Explicit pixel resize before VAE encoding in SDXL Img2Img",
+  "browsers": ["Native Chrome for the initial default baseline and race reproduction", "ChatGPT in-app browser for corrected controls, initial enlarged runs and final PNG-input enlarged run"],
+  "checks": [
+    {"name":"Default option is off; shrink-only fit retains 600x400 and read-only dimensions", "result":"passed"},
+    {"name":"Explicit option enables editable dimensions and disables the overridden shrink-only checkbox", "result":"passed"},
+    {"name":"Rapid width/height edits retain 1008 and 672 after preview callbacks", "result":"passed"},
+    {"name":"Preview image and summary show 600x400 to 1008x672 with no padding", "result":"passed"},
+    {"name":"1024x1024 preview preserves aspect ratio as 1024x683 plus 341 bottom padding pixels", "result":"passed", "scope":"preview only"},
+    {"name":"Real Img2Img output renders at 1008x672 with resize_to_output=true in literal executed settings", "result":"passed"},
+    {"name":"Live denoising progress is visible during a repeat real request", "result":"passed", "observed":"4 reverse updates completed - 32.3%"},
+    {"name":"Disable option restores 600x400 locked fields and original shrink-only preview", "result":"passed"},
+    {"name":"Prior enlarged result remains associated with its saved executed settings", "result":"passed"}
+  ],
+  "lossless_input_check": {"result":"passed", "input_and_result_component_format":"png", "original_rgb_matches_asset":true, "final_run_id":"a11dc3eb33cd4c5d8450a737ea8ee73d", "final_progress_observed":"2 reverse updates completed - 28.7%"},
+  "resolved_failure": "An earlier blur callback could overwrite a newer edit to the other dimension. The corrected explicit mode never writes old values to those controls; it displays effective geometry separately and repeats normalization at execution.",
+  "limitations": ["No formal semantic ratings or holdout evaluation were performed", "SD1.5 painting was not rerun because its canvas code was not changed", "Native download completion was not newly confirmed; historical download-tool limitation remains separate from retained archive integrity"]
+}

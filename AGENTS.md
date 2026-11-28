@@ -16,6 +16,15 @@ existing work. Explain major architectural or dependency changes before making t
 
 ## Scope and implementation constraints
 
+- User-directed SDXL Scheme 1 (2026-11-27): provide an explicit, default-off
+  `resize_to_output` Img2Img option that resizes RGB pixels with Lanczos before
+  VAE encoding, preserving aspect ratio and padding right/bottom edges to the
+  selected model-aligned output canvas. It overrides shrink-only reference
+  fitting only when explicitly selected; retain existing defaults and strict
+  requests. Preserve original/prepared inputs, hashes and transform metadata;
+  record encoded latent shape and target size IDs. Do not interpolate latents
+  or claim style recovery without measured comparison evidence.
+
 - User-directed output sizing (2026-11-27): all visible task tabs expose actual
   output dimensions before inference. UI output fitting defaults on: shrink
   oversized manual requests proportionally to a 1024-pixel longest side, then

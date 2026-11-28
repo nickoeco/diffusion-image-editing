@@ -1,5 +1,17 @@
 # Experiments
 
+November 27, explicit SDXL Scheme 1: pixel resizing before VAE encoding was
+verified with the real cached model and browser. The final PNG-reference pair
+used the same 600x400 source, prompt, seed 42, CFG 5, strength 0.65 and 30 levels;
+outputs were 600x400 and 1008x672, with 19 reverse forwards / 38 CFG batch elements.
+Original/prepared pixels, latent shapes, size IDs, reports and archives were
+verified. The full offline/HTTP suite passed 429 tests with 24 skips before a
+final PNG-only component adjustment; the final focused UI/HTTP suite passed 50.
+See [retained evidence and limits](results/sdxl-scheme1-20261127/README.md), including
+the corrected preview race and earlier WebP-reference family. Different canvas
+metrics do not establish semantic improvement; stylization/structure changes
+remain, and no formal acceptance gate was advanced.
+
 November 27 output-sizing maintenance (UI geometry, not model quality): the
 focused output/workspace/image-fit/FLUX/SDXL suite passed **117 tests** with
 `--run-demo` and seven existing Gradio/Starlette deprecation warnings. The

@@ -1,5 +1,13 @@
 # Implementation status and mathematical contracts
 
+SDXL Scheme 1 adds a default-off `resize_to_output` request flag, appended to the
+existing UI API controls for compatibility. It takes precedence over ordinary
+`resize_input`, uses a validated selected canvas, preserves aspect ratio and
+applies Lanczos in RGB before VAE encoding. The service validates the transform,
+prepared pixels and hashes even when `resize_input=false`. Worker reports retain
+actual encoded latent shape and prepared-canvas size conditioning. Default
+shrink-only behavior and all custom DDIM equations are unchanged.
+
 The November 27 output-sizing update adds default-enabled UI size fitting on all
 visible task pages, reference-derived read-only dimensions and optional FLUX
 output/reference matching. Generation sizes fit the 1024-pixel budget and model

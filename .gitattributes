@@ -2,3 +2,5 @@
 docs/results/flux-klein-int8/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 docs/results/sdxl/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 docs/results/workspace-verification-20261127/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+docs/results/sdxl-scheme1-20261127/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

@@ -1,5 +1,11 @@
 # Development roadmap
 
+November 27, SDXL Scheme 1: the user requested an explicit option to resize a
+small reference before encoding and run Img2Img at the selected larger canvas.
+Keep this option default-off, retain shrink-only defaults and record all input
+transforms. Technical integration checks are separate from claims that this
+route remedies style drift; latent-upscaling Scheme 2 is not implemented here.
+
 November 27 output-sizing maintenance: default-enabled fitting and effective
 output dimensions are exposed on every visible task page. FLUX editing matches
 its prepared reference by default, with independent sizing still available;

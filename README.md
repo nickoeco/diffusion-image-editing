@@ -1,5 +1,10 @@
 # Diffusion-Based Image Editing
 
+SDXL Img2Img also offers an explicit **Resize reference to output canvas** option
+(Scheme 1): resize RGB pixels before VAE encoding, including enlargement, then
+run our custom DDIM at the chosen output size. It defaults off; ordinary reference
+fitting still never upscales. See [SDXL sizing](docs/sdxl.md#explicit-resize-before-encoding-scheme-1).
+
 **SDXL:** a separate SDXL Base 1.0 page supports generation and traditional
 forward-noising Img2Img with our existing custom DDIM sampler and manual CFG.
 It adds dual CLIP conditioning, an FP32 VAE and sequential component placement.

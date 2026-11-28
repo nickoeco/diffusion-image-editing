@@ -1,5 +1,11 @@
 # Architecture
 
+The optional SDXL Scheme 1 route is a preparation policy in `sdxl_inputs.py`.
+`resize_to_output` selects aspect-preserving pixel resizing before encoding;
+`CanvasFit` records the explicit transform and preview. The same resolver runs in
+UI preview, service validation and worker execution. Existing SDXL wrappers and
+custom diffusion code handle the resulting canvas without latent interpolation.
+
 UI output fitting lives in `demo/output_size.py`, separate from strict request
 validation and diffusion mathematics. Each visible page uses the same grid/size
 policy for preview and UI execution. Reference-derived modes expose read-only

@@ -88,7 +88,8 @@ Img2Img enables **Fit reference to model (shrink / pad)** by default, matching
 the SD 1.5 reference-fitting policy. It uses Lanczos to shrink only when the
 longest input side exceeds 1024 pixels, preserving aspect ratio. It then
 replicates edge pixels into right/bottom padding to reach multiples of 8 and
-at least 64 pixels per side. Content is never upscaled, stretched or cropped.
+at least 64 pixels per side. With this default policy, content is never upscaled,
+stretched or cropped.
 For example, 600x400 stays 600x400; 601x399 is padded to 608x400; 2000x1000
 shrinks to 1024x512. A preview and exact sizes are displayed before running.
 Output dimensions follow the prepared reference. Width/height fields are
@@ -99,6 +100,74 @@ preparation, not a masked outpainting operation. Disable fitting to require exac
 input/output dimensions manually. Output sizes remain multiples of 8 in [64,1024].
 Strength 0 decodes the prepared clean VAE latent without
 U-Net updates; it does not promise pixel-identical source reconstruction.
+
+### Explicit resize before encoding (Scheme 1)
+
+The default-off **Resize reference to output canvas (allow upscaling)** checkbox
+adds an explicit Img2Img policy. Enable it, then set the output width and height
+above. Those fields become editable even if ordinary reference fitting was on;
+the shrink-only checkbox is disabled while this override is selected. Disabling
+the new option restores the existing reference-fit behavior and read-only sizes.
+
+The original oriented RGB image is resized with Lanczos to fit the selected
+canvas while preserving aspect ratio. Right/bottom edges are replicated to fill
+any remaining canvas area. There is no stretching or cropping. For example,
+600x400 becomes exactly 1008x672 on that canvas; on a 1024x1024 canvas it becomes
+1024x683 content plus 341 pixels of bottom padding. The preview and sizing text
+show the original, content and final canvas sizes before inference. The UI's
+ordinary output-size fitting/strict switch still normalizes or validates the
+selected target, and preparation is repeated during execution.
+In this mode width/height retain the typed request while the preview and sizing
+text show the effective canvas. Asynchronous preview callbacks never write old
+dimension values over a newer edit to the other field.
+
+Only after pixel preparation does the FP32 VAE encode posterior-mode latents.
+The existing local-noise forward process, custom DDIM/CFG and VAE decoding then
+operate at that larger geometry. Latents are never interpolated. No model,
+dependency, checkpoint, prompt or core diffusion equation changes are introduced.
+
+Direct requests opt in with `resize_to_output=true`; it takes precedence over
+`resize_input` and uses the explicit `width`/`height` rather than deriving them
+from the source. Both switches default false for direct requests. Generate
+normalizes both switches to false because it has no reference image.
+
+```json
+{
+  "mode": "img2img",
+  "prompt": "a photograph of a ceramic coffee cup on a wooden table",
+  "width": 1008,
+  "height": 672,
+  "steps": 30,
+  "guidance": 5,
+  "strength": 0.65,
+  "seed": 42,
+  "resize_to_output": true
+}
+```
+
+Save that JSON and pass it to `scripts/run_sdxl.py --run-gpu --request PATH
+--image PATH --output-dir PATH`. Weight downloads remain disabled by default.
+Archives retain `input.png`, `prepared_input.png`, `vae.png`, the result, request,
+report and worker log. Input and result preview components explicitly use PNG to
+avoid the former default WebP round-trip changing reference or display pixels.
+Transform metadata labels `pixel_resize_before_encode` and records permission/
+actual enlargement, original/content/canvas sizes, padding,
+filter and hashes. `input_encoding` records the prepared VAE input size, actual
+encoded latent shape, VAE factor and absence of latent resampling. Size/crop
+conditioning uses the prepared canvas dimensions, consistently with the existing
+SDXL contract. The service verifies prepared pixels as well as hashes/metadata.
+
+This is an explicit processing choice, not a super-resolution model or a guarantee
+against painterly output. It can invent details or change structures during
+diffusion. Source metrics compare output against the prepared canvas; numbers
+from different canvas resolutions are not directly comparable quality rankings.
+
+The [Scheme 1 verification bundle](results/sdxl-scheme1-20261127/README.md)
+retains actual 600x400 and 1008x672 Img2Img runs, prepared inputs, VAE baselines,
+encoded shapes, JSON/CSV metrics, browser observations and original failure
+evidence. The final PNG-input enlarged run encoded `[1,4,84,126]` directly from
+1008x672 pixels, with no latent resampling. The implementation also corrects a
+preview blur race and makes the SDXL image component transport explicitly PNG.
 
 Create a JSON file containing the `SDXLRequest` fields and use the explicit CLI:
 

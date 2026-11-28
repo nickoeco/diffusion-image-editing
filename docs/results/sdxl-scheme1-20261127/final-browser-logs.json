@@ -1,0 +1,74 @@
+[
+  {
+    "level": "warn",
+    "message": "    at _y.create_background_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:15578)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31555)",
+    "timestamp": "2026-11-28T07:05:25.625Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17306)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:05:25.640Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17323)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:05:25.641Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17343)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:05:25.641Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at pe._callContextMethod (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:296:9907)\n    at pe.fill (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:296:10082)\n    at xy.make_resize_ui (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:56212)\n    at xy.init_resize_ui (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:55443)\n    at xy.setup (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:53977)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31701)",
+    "timestamp": "2026-11-28T07:05:25.660Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at Cy.initialize_textures (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:81153)\n    at My.setup (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:87421)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31701)",
+    "timestamp": "2026-11-28T07:05:25.661Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_background_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:15578)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31555)",
+    "timestamp": "2026-11-28T07:15:49.184Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17306)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:15:49.194Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17323)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:15:49.194Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at _y.create_layer (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:17343)\n    at _y.init_layers (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:23893)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31622)",
+    "timestamp": "2026-11-28T07:15:49.194Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at pe._callContextMethod (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:296:9907)\n    at pe.fill (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:296:10082)\n    at xy.make_resize_ui (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:56212)\n    at xy.init_resize_ui (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:55443)\n    at xy.setup (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:53977)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31701)",
+    "timestamp": "2026-11-28T07:15:49.196Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  },
+  {
+    "level": "warn",
+    "message": "    at Cy.initialize_textures (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:81153)\n    at My.setup (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:87421)\n    at So.init (http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js:570:31701)",
+    "timestamp": "2026-11-28T07:15:49.196Z",
+    "url": "http://127.0.0.1:7866/assets/Index-CNiIJ5vz.js"
+  }
+]
