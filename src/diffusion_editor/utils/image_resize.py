@@ -57,12 +57,20 @@ class CanvasFit:
                 "resize_filter": "lanczos" if self.content_size != self.source_size else "none",
                 "padding_mode": "replicate_edge", "anchor": "top_left", "crop": None,
                 **({"alignment": 8, "max_side": 1024, "min_side": 64}
-                   if self.policy == "reference_shrink_pad" else {})}
+                   if self.policy == "reference_shrink_pad" else {}),
+                **({"stage": "before_vae_encode", "allow_upscale": True,
+                    "content_upscaled": any(a > b for a, b in zip(self.content_size, self.source_size)),
+                    "latent_resampling": False}
+                   if self.policy == "pixel_resize_before_encode" else {})}
 
     def summary(self) -> str:
         sizes = [f"{w} × {h}" for w, h in (self.source_size, self.content_size, self.canvas_size)]
-        return (f"{'Reference fitting' if self.policy == 'reference_shrink_pad' else 'Automatic resize' if self.enabled else 'Fitting disabled'}: input {sizes[0]} → "
+        label = ("Resize reference to output" if self.policy == "pixel_resize_before_encode" else
+                 "Reference fitting" if self.policy == "reference_shrink_pad" else
+                 "Automatic resize" if self.enabled else "Fitting disabled")
+        return (f"{label}: input {sizes[0]} → "
                 f"content {sizes[1]} → output canvas {sizes[2]}. "
                 f"Right/bottom edge padding: {self.canvas_size[0] - self.content_size[0]}/"
                 f"{self.canvas_size[1] - self.content_size[1]} px. No cropping or stretching."
-                + (" Content is never upscaled; output follows the fitted canvas." if self.policy == "reference_shrink_pad" else ""))
+                + (" Content is never upscaled; output follows the fitted canvas." if self.policy == "reference_shrink_pad" else "")
+                + (" Content may be enlarged; output follows your selected canvas." if self.policy == "pixel_resize_before_encode" else ""))

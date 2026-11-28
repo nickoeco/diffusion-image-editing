@@ -89,6 +89,14 @@ def test_visible_tab_geometry_callbacks_and_execution_preflight():
     assert fitted[2]["value"] == 1024 and fitted[3]["value"] == 688
     assert fitted[2]["interactive"] is True
 
+    # Scheme 1 previews normalize geometry without writing stale values back
+    # over a later edit to the other dimension.
+    enlarged = sdxl_size("img2img", source, 1009, 673, True, True, True)
+    assert enlarged[0].size == (1016,680)
+    assert "value" not in enlarged[2] and "value" not in enlarged[3]
+    assert enlarged[2]["interactive"] and enlarged[3]["interactive"]
+    assert "1009 × 673 → 1016 × 680" in enlarged[4]
+
     # Execution must repeat preparation even if Run overtakes a blur callback.
     flux.run.side_effect = RuntimeError("stop after capturing request")
     flux_execute = event("execute", "flux-operation").fn
@@ -98,6 +106,9 @@ def test_visible_tab_geometry_callbacks_and_execution_preflight():
     sdxl.run.side_effect = RuntimeError("stop after capturing request")
     event("execute", "sdxl-mode").fn("generate", "apple", "", 601, 401, 3, 5, .65, 42, None, True, True)
     assert (sdxl.run.call_args.args[0].width, sdxl.run.call_args.args[0].height) == (608, 408)
+    event("execute", "sdxl-mode").fn("img2img", "cup", "",1009,673,3,5,.65,42,source,True,True,True)
+    assert sdxl.run.call_args.args[0].resize_to_output
+    assert (sdxl.run.call_args.args[0].width, sdxl.run.call_args.args[0].height) == (1016,680)
     for task in ("edit", "extend", "diagnostics"):
         component = next(c for c in app.blocks.values() if getattr(c, "elem_id", None) == f"workspace-{task}-output-width")
         assert component.interactive is False

@@ -96,6 +96,10 @@ def main() -> None:
         report["input_png_sha256"] = hashlib.sha256((args.output_dir / "input.png").read_bytes()).hexdigest()
         report["prepared_input_png_sha256"] = hashlib.sha256((args.output_dir / "prepared_input.png").read_bytes()).hexdigest()
         report["input_preprocessing"] = fit.to_dict()
+        report["input_encoding"] = {"prepared_image_size": list(source.size),
+            "vae_spatial_factor": pipeline.vae.spatial_factor,
+            "encoded_latent_shape": list(result.noise.shape),
+            "pixel_resize_before_encode": request.resize_to_output, "latent_resampling": False}
         from diffusion_editor.evaluation.metrics import reconstruction_metrics
         report["source_comparison"] = {**reconstruction_metrics(result.original, output),
             "coordinate_space": "prepared_input_canvas",

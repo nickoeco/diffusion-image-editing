@@ -15,12 +15,16 @@ class SDXLRequest:
     strength: float = 0.65
     seed: int = 42
     resize_input: bool = False
+    resize_to_output: bool = False
 
     def __post_init__(self) -> None:
         if type(self.resize_input) is not bool:
             raise ValueError("Automatic resize must be a boolean switch.")
+        if type(self.resize_to_output) is not bool:
+            raise ValueError("Resize to output must be a boolean switch.")
         if self.mode == "generate":
             object.__setattr__(self, "resize_input", False)
+            object.__setattr__(self, "resize_to_output", False)
         if self.mode not in ("generate", "img2img"):
             raise ValueError("SDXL supports generate and img2img in this entrypoint.")
         if not isinstance(self.prompt, str) or not self.prompt.strip() or len(self.prompt) > 8000:

@@ -106,7 +106,7 @@ class SDXLDemoService:
                 if source is not None and (report.get("input_png_sha256") != input_digest
                         or hashlib.sha256((directory / "input.png").read_bytes()).hexdigest() != input_digest):
                     raise RuntimeError("SDXL input hash does not match its report.")
-                if fit is not None and request.resize_input:
+                if fit is not None and (request.resize_input or request.resize_to_output):
                     if report.get("input_preprocessing") != fit.to_dict():
                         raise RuntimeError("SDXL input preprocessing does not match the requested resize.")
                     prepared_path = directory / "prepared_input.png"
