@@ -1,5 +1,12 @@
 # Implementation status and mathematical contracts
 
+The November 27 output-sizing update adds default-enabled UI size fitting on all
+visible task pages, reference-derived read-only dimensions and optional FLUX
+output/reference matching. Generation sizes fit the 1024-pixel budget and model
+grid; outpainting fits margins without resizing its source. UI execution repeats
+preview preparation and records actual geometry. Strict backend requests are
+unchanged. See [output sizing](workspace-ui.md#output-size-adaptation).
+
 The SDXL adapter concatenates both CLIPs' penultimate hidden states, uses the
 second encoder's projected pooled output and supplies six original/crop/target
 size IDs. It inherits the existing custom generation and forward-noising
@@ -17,7 +24,8 @@ enabled. The worker records both input
 artifacts and their hashes, and the service verifies the transform before
 publishing results. CLI/request objects retain strict matching unless
 `resize_input=true`. FLUX's existing reference-fit checkbox now defaults on in
-the UI; its output dimensions remain independent of reference dimensions.
+the UI; independent output dimensions remain available by disabling the separate
+output/reference matching switch (enabled by default in the subsequent update).
 
 Phases 1–7 implement VAE/text conditioning, DDIM inversion, reverse sampling,
 manual CFG, reconstruction, global/local editing, Gradio and reproducible evaluation.

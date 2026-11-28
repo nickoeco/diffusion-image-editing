@@ -16,6 +16,21 @@ existing work. Explain major architectural or dependency changes before making t
 
 ## Scope and implementation constraints
 
+- User-directed output sizing (2026-11-27): all visible task tabs expose actual
+  output dimensions before inference. UI output fitting defaults on: shrink
+  oversized manual requests proportionally to a 1024-pixel longest side, then
+  round up to the model grid (8 for SD/SDXL, 16 for FLUX), at least 64 per side
+  for generation/FLUX. SD edit/diagnostic outputs follow the prepared reference;
+  their visible reference-fit switch defaults on and retains mask reset/hash
+  contracts. SDXL keeps its reference-derived read-only sizes while fitting.
+  FLUX editing defaults to matching its prepared reference through a separate
+  visible switch; disabling it restores independently editable output sizes.
+  Outpainting fits only margins/alignment and the 1024-pixel canvas budget;
+  never shrink the source to make room, and fail clearly if no expansion fits.
+  Show the effective size/margins, repeat preparation at UI execution to cover
+  pending control events, and record actual executed geometry. Direct backend
+  requests and hidden compatibility routes retain strict validation.
+
 - User-directed SDXL integration (2026-11-21): expose SDXL Base 1.0 separately,
   using the existing custom DDIM generation and forward-noising algorithms.
   Pin `configs/sdxl-base.yaml`. Preserve dual penultimate CLIP states, projected
@@ -33,7 +48,8 @@ existing work. Explain major architectural or dependency changes before making t
   prepared reference and are read-only while fitting is enabled. Keep a preview.
   Preserve original/prepared inputs and transform/hash
   associations. Direct requests remain strict unless `resize_input=true`.
-  FLUX's reference-fit UI switch defaults on; reference/output sizes stay independent.
+  FLUX's reference-fit UI switch defaults on; independent reference/output sizes
+  remain available when the separate output-follow switch is disabled.
 
 - User-directed FLUX Gradio integration (2026-11-19): expose the verified distilled
   Klein 4B protected INT8 reference as a separate UI backend for generation and

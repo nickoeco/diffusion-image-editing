@@ -11,9 +11,16 @@ See [SDXL setup, commands and verification](docs/sdxl.md).
 **FLUX Gradio reference:** the UI now includes a separate **FLUX** page for the
 locally prepared distilled Klein 4B protected INT8 model. It supports generation
 and instruction image editing, with progress, PNG/JSON/ZIP downloads and explicit
-reference-image fitting enabled by default. FLUX reference and output dimensions
-may differ. See [FLUX Gradio setup and verification](docs/flux-gradio.md).
+reference-image fitting enabled by default. Editing output matches the prepared
+reference by default; disable the matching switch for independent output sizes.
+See [FLUX Gradio setup and verification](docs/flux-gradio.md).
 The existing custom SD1.5/DDIM tasks retain their algorithms and controls.
+
+All visible task pages show the effective output dimensions. Output fitting is
+enabled by default: SD/SDXL use an 8-pixel grid and FLUX uses 16; generation sides
+are 64–1024 pixels. Editing/diagnostics follow the prepared image. Outpainting
+fits extension margins without resampling the source. See
+[output sizing behavior](docs/workspace-ui.md#output-size-adaptation).
 
 A Computer Vision course project using pretrained Stable Diffusion 1.5 with custom
 DDIM inversion, reverse sampling, Classifier-Free Guidance (CFG), and mask-guided

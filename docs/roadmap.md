@@ -1,5 +1,11 @@
 # Development roadmap
 
+November 27 output-sizing maintenance: default-enabled fitting and effective
+output dimensions are exposed on every visible task page. FLUX editing matches
+its prepared reference by default, with independent sizing still available;
+outpainting adjusts margins only. This changes UI geometry preparation and does
+not advance a research phase. See [output sizing](workspace-ui.md#output-size-adaptation).
+
 November 27 Img2Img maintenance: SDXL reference fitting now follows SD 1.5's
 shrink-only/8-pixel-padding policy, with reference-derived output sizes and previews, plus
 default-enabled FLUX reference fitting. This does not advance a research phase

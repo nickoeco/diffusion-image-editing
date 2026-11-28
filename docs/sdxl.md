@@ -79,7 +79,11 @@ Start the existing demo and select **SDXL**:
 .venv/Scripts/python.exe -m diffusion_editor.demo.app
 ```
 
-Generation defaults to 1024x1024, 30 steps, guidance 5 and seed 42. In the UI,
+Generation defaults to 1024x1024, 30 steps, guidance 5 and seed 42. The UI's
+**Adapt output size to model** switch defaults on, shrinking oversized manual
+requests proportionally and rounding sides up to multiples of 8 in [64,1024].
+Disable it for strict manual validation; direct request objects remain strict.
+In the UI,
 Img2Img enables **Fit reference to model (shrink / pad)** by default, matching
 the SD 1.5 reference-fitting policy. It uses Lanczos to shrink only when the
 longest input side exceeds 1024 pixels, preserving aspect ratio. It then

@@ -1,5 +1,31 @@
 # Experiments
 
+November 27 output-sizing maintenance (UI geometry, not model quality): the
+focused output/workspace/image-fit/FLUX/SDXL suite passed **117 tests** with
+`--run-demo` and seven existing Gradio/Starlette deprecation warnings. The
+workspace execution/provenance regression is included in this final run,
+covering a 65×67 generation request producing 72×72 and a 7-pixel right extension
+executing as 8 pixels, with requested/effective geometry retained. Result
+association hashes effective dimensions so a pending blur cannot falsely mark
+the same adapted result as stale. Strict sizing,
+no-room errors, FLUX following/independent dimensions, SDXL read-only reference
+sizes and execution before blur are covered without pretrained weights or CUDA.
+The sandboxed Gradio attempt stalled in Windows asyncio's loopback `socketpair`;
+the completed HTTP checks used an explicitly authorized run outside the sandbox.
+
+An isolated synthetic CPU browser service under
+`outputs/output-sizing-20261127/` verified SD generation normalization and a
+rendered 608×408 result with downloads/provenance, FLUX reference-derived 608×400
+read-only fields, switching to independent fields and a rendered 608×416 result,
+SDXL manual width normalization and reference-derived 600×400 locked fields,
+and the SD editing page's read-only output dimensions. Computer Use then stopped
+when opening a file chooser because it could not confidently determine the
+current Windows browser URL. Odd-sized browser upload, painting and outpainting
+interaction checks were therefore not completed for this update. Unit/HTTP
+checks do not substitute for those remaining front-end checks. The disposable
+server was stopped; the existing user service was not restarted. No GPU/real-model
+or semantic-acceptance claims are made.
+
 The initial November 27 Img2Img resize maintenance is input/UI verification, independent of
 model-quality experiments. The focused SDXL/FLUX/fitting regression suite with
 `--run-demo` passed **72 tests** (seven existing Gradio/Starlette deprecation

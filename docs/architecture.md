@@ -1,5 +1,11 @@
 # Architecture
 
+UI output fitting lives in `demo/output_size.py`, separate from strict request
+validation and diffusion mathematics. Each visible page uses the same grid/size
+policy for preview and UI execution. Reference-derived modes expose read-only
+dimensions; FLUX retains a switch for independent output dimensions. Extension
+fitting adjusts margins only. See [output sizing](workspace-ui.md#output-size-adaptation).
+
 SDXL Base 1.0 is a separate component adapter and worker backend. Its dual-CLIP
 conditioning and size IDs feed the existing custom DDIM generation/forward-noising
 orchestrators without modifying SD 1.5 mathematics. The UI shares the inference
@@ -12,8 +18,9 @@ service validation and CLI worker. Like SD 1.5, it shrinks oversized references
 only, then pads to multiples of 8; it never upscales content. It records padding
 independently of model conditioning. Original and prepared input
 artifacts remain separate. FLUX retains its independently sized reference/output
-contract and existing reference-fitting implementation; both UI fit switches
-default on. No diffusion equations or pretrained component boundaries change.
+contract when output matching is disabled, and its reference-fitting implementation.
+UI fit switches default on. No diffusion equations or pretrained component
+boundaries change.
 
 Phase 0 establishes a small pretrained boundary: `SDBackend.load(ProjectConfig)`
 returns tokenizer, text encoder, VAE, U-Net, scheduler, device, dtype and configuration.

@@ -38,9 +38,9 @@ after programmatic editor updates in the pinned Gradio version. This avoids
 concurrent export/reset reads of temporary files while keeping paint changes
 associated with the correct run.
 
-Source dimensions and prepared dimensions appear before drawing. Fitting is
-explicit and defaults off for the SD 1.5 tasks. The separate SDXL and FLUX pages
-default their visible input-fit switches on as of November 27; see
+Source dimensions and prepared dimensions appear before drawing. Visible
+reference/output fitting defaults on for SD 1.5, SDXL and FLUX as of the
+November 27 output-sizing update; see
 [SDXL canvas preparation](sdxl.md) and [FLUX reference fitting](flux-gradio.md).
 Enabling SD 1.5 fitting reuses the existing
 aspect-preserving shrink/right-bottom edge-pad policy; original/content/canvas
@@ -55,6 +55,38 @@ handles are introduced. Numeric margins never silently resize the source. The
 preview is model-free, checked against sampler canvas placement/weights, and
 does not predict generated content. Feathering is not included in the requested
 overlay; the actual effective mask is available after running.
+
+## Output size adaptation
+
+Every visible tab shows its actual output width and height before execution.
+Output fitting defaults on for Generate, Extend canvas, SDXL and FLUX:
+
+- Manual sizes above 1024 shrink proportionally; each side then rounds upward
+  to the model grid and at least 64 pixels. SD/SDXL use multiples of 8, FLUX 16.
+  For example, 600 × 401 becomes 600 × 408 for SD/SDXL and 608 × 416 for FLUX;
+  1501 × 1001 becomes 1024 × 688.
+- Edit image and Diagnostics use read-only dimensions from the prepared source.
+  Their reference-fit switch defaults on, retaining original-image storage and
+  mask-reset behavior. SDXL Img2Img likewise locks reference-derived sizes while
+  reference fitting is enabled.
+- FLUX Edit image enables **Match output to prepared reference** by default.
+  With a reference available, its output dimensions are read-only. Disable
+  matching to choose independent output dimensions. Generation always uses
+  independent dimensions, even if an earlier reference remains loaded.
+- Extend canvas rounds the final canvas upward to multiples of 8 and caps each
+  side at 1024. It distributes available margins according to the requested
+  opposite-side ratio, with integer rounding favoring the trailing side. Only
+  margins change; the source rectangle is never resampled. The preview displays
+  effective margins, source box and output size. No-room requests fail clearly.
+
+Numeric dimensions normalize on blur; reference/mode/fitting changes update
+derived fields immediately. Execution repeats preparation, so pressing Run before
+a pending blur cannot send incompatible dimensions. Disable fitting for strict
+validation. Core request dataclasses and hidden compatibility APIs stay strict.
+Backend reports contain executed sizes; workspace sidecars also retain requested
+and effective output geometry without rewriting numerical evidence. Result
+association uses effective sizes/margins, avoiding false stale-result labels
+when a pending blur finishes after the request was submitted.
 
 ## Results, provenance and errors
 

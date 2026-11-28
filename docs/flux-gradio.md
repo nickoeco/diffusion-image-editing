@@ -76,7 +76,9 @@ was restarted or terminated, and no acceptance ratings were changed.
 
 - **Generate:** enter a prompt, select output dimensions and seed, then run.
 - **Edit image:** upload a reference or load the coffee example, describe the
-  change, select output dimensions and run. This is instruction editing of the
+  change, review the reference-derived output dimensions and run. Disable
+  **Match output to prepared reference** to choose independent dimensions.
+  This is instruction editing of the
   whole image; exact unrelated-pixel preservation is not guaranteed.
 - **Fit reference to model:** enabled by default in the UI; aspect-preserving shrink/right-bottom
   edge padding to multiples of 16, at most 1024 pixels per side. The preview and
@@ -86,7 +88,10 @@ was restarted or terminated, and no acceptance ratings were changed.
   source becomes 608x400, with no content resizing and eight right-edge pixels.
 - Download the output PNG, UI JSON or ZIP. The ZIP retains the request, worker
   report/log, prepared reference and oriented RGB original when fitting changes
-  geometry. The selected output size is independent of reference size.
+  geometry. Output matching defaults on for editing; independent sizing remains
+  available. **Adapt output size to model** defaults on and fits manual sizes
+  to multiples of 16 in [64,1024], shrinking oversized requests proportionally.
+  Actual output dimensions are shown before inference and prepared again at Run.
 
 Masks, DDIM strength, negative prompts, source reconstruction and canvas margins
 remain on the existing SD pages. They are not presented as supported FLUX options.
