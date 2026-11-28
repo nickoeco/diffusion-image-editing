@@ -11,7 +11,7 @@ import pytest
 from diffusion_editor.demo.image_fit import prepare_upload
 from diffusion_editor.demo.inputs import editor_canvas
 from diffusion_editor.demo.ui_state import CONTROL, DDIM, VAE
-from diffusion_editor.demo.workspace_run import execute_task
+from diffusion_editor.demo.workspace_run import execute_task, workspace_digest
 from diffusion_editor.demo.workspace_state import (boundary_comparison, frozen_settings, mask_overlay, outpaint_preview,
                                                    planned_reverse_steps, result_badge, settings_digest)
 from diffusion_editor.editing.canvas import prepare_outpaint_canvas
@@ -153,6 +153,24 @@ def test_generation_has_no_before_or_source_prompt(generation_service, settings)
     result = execute_task(generation_service, "generate", settings, lambda *_: None)
     assert result.before is None and result.requested_mask is None and result.source_prompt == ""
     assert result.report["mode"] == "txt2img"
+
+
+def test_output_fit_execution_and_provenance_do_not_depend_on_ui_events(generation_service, settings):
+    generated = execute_task(generation_service, "generate", settings | {"width": 65, "height": 67}, lambda *_: None)
+    assert generated.image.size == (72, 72)
+    manifest = generated.report["workspace_association"]
+    assert manifest["ui_preprocessing"]["output_sizing"]["requested"] == (65, 67)
+    assert manifest["generation_request"]["width"] == 72
+    assert manifest["settings_digest"] == workspace_digest("generate", settings | {"width": 72, "height": 72})
+    extended = execute_task(generation_service, "extend", settings | {"right": 7}, lambda *_: None)
+    assert extended.image.size == (72, 64)
+    sizing = extended.report["workspace_association"]["ui_preprocessing"]["output_sizing"]
+    assert sizing["requested_margins_lrtb"] == [0, 7, 0, 0]
+    assert sizing["effective_margins_lrtb"] == (0, 8, 0, 0)
+    assert extended.report["workspace_association"]["settings_digest"] == workspace_digest("extend", settings | {"right": 8})
+    assert extended.report["canvas_layout"]["source_box_xyxy"] == [0, 0, 64, 64]
+    with pytest.raises(ValueError, match="enable output fitting"):
+        execute_task(generation_service, "generate", settings | {"width": 65, "auto_output": False}, lambda *_: None)
 
 
 @pytest.mark.demo

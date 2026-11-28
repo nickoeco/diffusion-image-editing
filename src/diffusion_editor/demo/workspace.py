@@ -11,10 +11,11 @@ from diffusion_editor.demo.image_fit import prepare_upload
 from diffusion_editor.demo.image_fit import image_digest
 from diffusion_editor.demo.inputs import editor_canvas, normalize_image
 from diffusion_editor.demo.service import DemoRequest
+from diffusion_editor.demo.output_size import OutputSize, fit_margins
 from diffusion_editor.demo.ui_state import CONTROL, DDIM, VAE
-from diffusion_editor.demo.workspace_run import execute_task
+from diffusion_editor.demo.workspace_run import execute_task, workspace_digest
 from diffusion_editor.demo.workspace_state import (boundary_comparison, frozen_settings, mask_overlay, outpaint_preview,
-                                                   planned_reverse_steps, result_badge, settings_digest)
+                                                   planned_reverse_steps, result_badge)
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
     defaults = DemoRequest()
     prefix = "workspace-" + task
     fields: dict[str, Any] = {}
-    initial = prepare_upload(coffee, enabled=False)
+    initial = prepare_upload(coffee, enabled=True)
     snapshot = gr.State(None)
     fields["prepared"] = gr.State(initial)
     fields["image"] = gr.Image(value=coffee, type="pil", image_mode="RGB", format="png", visible=False)
@@ -132,8 +133,16 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
                     control("strength", gr.Slider(0, 1, value=1 if task == "extend" else .85, step=.05, label="Edit strength"))
                 if task == "generate":
                     with gr.Row():
-                        control("width", gr.Slider(64, 1024, value=512, step=64, label="Width", min_width=100))
-                        control("height", gr.Slider(64, 1024, value=512, step=64, label="Height", min_width=100))
+                        control("width", gr.Number(512, precision=0, label="Output width", min_width=100, elem_id=prefix + "-width"))
+                        control("height", gr.Number(512, precision=0, label="Output height", min_width=100, elem_id=prefix + "-height"))
+                else:
+                    with gr.Row():
+                        output_width = gr.Number(initial.image.width, label="Output width", interactive=False, elem_id=prefix + "-output-width")
+                        output_height = gr.Number(initial.image.height, label="Output height", interactive=False, elem_id=prefix + "-output-height")
+                    gr.Markdown("Output follows the prepared reference" + (" plus the fitted extension margins." if task == "extend" else "."), elem_classes="workspace-summary")
+                if task in ("generate", "extend"):
+                    control("auto_output", gr.Checkbox(True, label="Adapt output size to model", elem_id=prefix + "-auto-output"))
+                output_sizing = gr.Markdown("", elem_id=prefix + "-output-sizing", elem_classes="workspace-summary")
                 with gr.Accordion("Advanced settings", open=False, elem_id=prefix + "-advanced"):
                     if task == "edit":
                         control("method", gr.Radio(["Forward noising", "DDIM inversion"], value="Forward noising", label="Editing method",
@@ -147,7 +156,7 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
                     control("seed", gr.Number(42, precision=0, label="Seed"))
                     control("negative", gr.Textbox(value="", label="Negative prompt", lines=2))
                     if task != "generate":
-                        control("fit", gr.Checkbox(False, label="Explicitly fit image to model (shrink / pad)",
+                        control("fit", gr.Checkbox(True, label="Fit reference / output to model (shrink / pad)",
                             info="Shows the new dimensions and clears both masks. Does not crop or upscale content."))
                     if task in ("edit", "extend"):
                         with gr.Group(elem_id=prefix + "-preservation"):
@@ -213,7 +222,7 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
         strength=1., guidance=7.5, seed=42, negative="", mask_source="Upload", soft=False, feather=0,
         latent=True, preserve=True, inversion_guidance=1., selected_outputs=[DDIM], refine=True,
         intermediates=False, left=0, right=0, top=0, bottom=0, overlap=0, fill="edge", width=512,
-        height=512, fit=False, paint=None)
+        height=512, fit=True, auto_output=True, paint=None)
     for name, value in constants.items():
         if name not in fields:
             fields[name] = gr.State(value)
@@ -243,16 +252,23 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
     def refresh(*args):
         v, saved, selected_view = unpack(args[:-2]), args[-2], args[-1]
         try:
-            digest = settings_digest(v)
+            digest = workspace_digest(task, v)
             old_result = result_badge(saved, digest)
             if task == "generate":
                 preview, note = None, "Generation starts from seeded noise; no source image."
+                output_fit = OutputSize.plan(v["width"], v["height"], enabled=v["auto_output"])
+                dimensions, output_note = output_fit.size, output_fit.summary()
             else:
                 prepared = prepare_upload(v["image"], v["prepared"], enabled=v["fit"])
                 preview, note = prepared.image, prepared.fit.summary()
+                dimensions = prepared.image.size
+                output_note = f"Output {dimensions[0]} × {dimensions[1]} px · follows the prepared reference."
                 if task == "extend":
-                    canvas, mask, note = outpaint_preview(prepared.image, v["left"], v["right"], v["top"], v["bottom"], v["overlap"], v["fill"])
+                    margins = fit_margins(prepared.image.size, v["left"], v["right"], v["top"], v["bottom"], enabled=v["auto_output"])
+                    canvas, mask, note = outpaint_preview(prepared.image, *margins, v["overlap"], v["fill"])
                     preview = mask_overlay(canvas, mask)
+                    dimensions = canvas.size
+                    output_note = f"Output {dimensions[0]} × {dimensions[1]} px · effective margins L/R/T/B {margins}. Source size unchanged."
                 elif task == "edit" and v["scope"] == "Selected region" and v["mask_source"] == "Upload":
                     if v["uploaded_mask"] is not None:
                         mask, _ = prepared.fit.mask(v["uploaded_mask"], binary=not v["soft"])
@@ -265,21 +281,40 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
             if task in ("edit", "extend"):
                 count = planned_reverse_steps(method, v["steps"], v["strength"])
                 settings += f" · {count} reverse updates (planned)"
-            return page_style(v, selected_view), settings, old_result, preview, note
+            result = (page_style(v, selected_view), settings, old_result, preview, note, output_note)
+            return result if task == "generate" else (*result, *dimensions)
         except Exception as exc:
-            return page_style(v, selected_view), "Check image geometry / settings before running.", result_badge(saved, "invalid"), None, f"Preview unavailable: {exc}"
+            result = (page_style(v, selected_view), "Check image geometry / settings before running.", result_badge(saved, "invalid"), None, f"Preview unavailable: {exc}", f"Output unavailable: {exc}")
+            return result if task == "generate" else (*result, None, None)
 
     # Ordinary control changes must not export the ImageEditor. Concurrent editor
     # exports/reset can race Gradio's temporary PNG writes. A frozen reference is
     # equivalent for hashing, and user paint input updates it separately.
     refresh_inputs = [paint_reference if name == "paint" else fields[name] for name in names] + [snapshot, view]
-    refresh_outputs = [style, summary, badge, input_preview, preview_note]
+    refresh_outputs = [style, summary, badge, input_preview, preview_note, output_sizing]
+    if task != "generate":
+        refresh_outputs += [output_width, output_height]
     # Render CSS at construction too: avoid flashing all large images before load.
     initial_values = {name: component.value for name, component in fields.items()}
     initial_values.update(image=coffee, prepared=initial, uploaded_mask=coffee_mask if task == "edit" else None,
                           paint=editor_canvas(coffee) if task == "edit" else None)
     initial_refresh = refresh(*[initial_values[name] for name in names], None, view.value)
-    style.value, summary.value, badge.value, _, preview_note.value = initial_refresh
+    for component, value in zip(refresh_outputs, initial_refresh):
+        if component is not input_preview:
+            component.value = value
+    if task == "generate":
+        def adapt_output(w, h, enabled):
+            try:
+                fit = OutputSize.plan(w, h, enabled=enabled)
+                return *fit.size, fit.summary()
+            except ValueError as exc:
+                return gr.skip(), gr.skip(), str(exc)
+        for component in (fields["width"], fields["height"]):
+            component.blur(adapt_output, [fields["width"], fields["height"], fields["auto_output"]],
+                           [fields["width"], fields["height"], output_sizing], queue=False, api_name=False).then(
+                               refresh, refresh_inputs, refresh_outputs, queue=False, api_name=False)
+        fields["auto_output"].input(adapt_output, [fields["width"], fields["height"], fields["auto_output"]],
+                                    [fields["width"], fields["height"], output_sizing], queue=False, api_name=False)
     for component in fields.values():
         if hasattr(component, "input") and component.__class__.__name__ not in ("State", "ImageEditor", "Image"):
             component.input(refresh, refresh_inputs, refresh_outputs, queue=False, api_name=False, show_progress="hidden")
@@ -351,7 +386,7 @@ def _build_task(gr: Any, service: Any, task: str, coffee: Image.Image, coffee_ma
     def execute(*args, progress=gr.Progress()):
         v = unpack(args)
         try:
-            digest = settings_digest(v)
+            digest = workspace_digest(task, v)
             result = execute_task(service, task, v, lambda fraction, message: progress(fraction, desc=message))
             crop, crop_note = boundary_comparison(result.before, result.image, result.requested_mask) if result.before is not None else (None, "No spatial mask boundary for text generation.")
             saved = {"run_id": result.run_id, "settings_digest": digest}

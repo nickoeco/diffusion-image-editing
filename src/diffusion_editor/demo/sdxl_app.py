@@ -5,6 +5,7 @@ from typing import Any
 from diffusion_editor.sdxl_config import SDXLRequest
 from diffusion_editor.demo.inputs import normalize_image
 from diffusion_editor.sdxl_inputs import resolve_sdxl_input
+from diffusion_editor.demo.output_size import OutputSize
 
 
 def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
@@ -17,8 +18,10 @@ def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
             prompt = gr.Textbox(value=SDXLRequest().prompt, label="SDXL prompt", lines=3, elem_id="sdxl-prompt")
             negative = gr.Textbox(value="", label="SDXL negative prompt")
             with gr.Row():
-                width = gr.Number(1024, precision=0, label="SDXL width")
-                height = gr.Number(1024, precision=0, label="SDXL height")
+                width = gr.Number(1024, precision=0, label="SDXL width", elem_id="sdxl-width")
+                height = gr.Number(1024, precision=0, label="SDXL height", elem_id="sdxl-height")
+            auto_output = gr.Checkbox(True, label="Adapt output size to model", elem_id="sdxl-auto-output")
+            output_sizing = gr.Markdown(OutputSize.plan(1024, 1024).summary(), elem_id="sdxl-output-sizing")
             with gr.Group(visible=False) as resizing:
                 resize_input = gr.Checkbox(True, label="Fit reference to model (shrink / pad)", elem_id="sdxl-resize")
                 sizing = gr.Markdown("Shrink only above 1024 pixels; pad to multiples of 8. Output follows the prepared reference.", elem_id="sdxl-sizing")
@@ -41,7 +44,7 @@ def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
                 archive = gr.File(label="SDXL archive", interactive=False)
                 report_file = gr.File(label="SDXL JSON", interactive=False)
             report = gr.JSON(label="SDXL executed settings and report")
-    controls = [mode, prompt, negative, width, height, steps, guidance, strength, seed, image, resize_input]
+    controls = [mode, prompt, negative, width, height, steps, guidance, strength, seed, image, resize_input, auto_output]
     mode.change(lambda value: tuple(gr.update(visible=value == "img2img") for _ in range(3)),
                 mode, [image, strength, resizing], queue=False, api_name=False)
 
@@ -58,24 +61,35 @@ def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
         except ValueError as exc:
             return None, str(exc)
 
-    def reference_changed(operation, source, w, h, enabled):
-        prepared, summary = preview(operation, source, w, h, enabled)
+    def reference_changed(operation, source, w, h, enabled, auto_enabled):
         automatic = operation == "img2img" and enabled
+        # Reference fitting determines the size independently of stale manual fields.
+        if automatic:
+            w, h = 1024, 1024
+            prepared, summary = preview(operation, source, 1024, 1024, enabled)
+        else:
+            try:
+                fit = OutputSize.plan(w, h, enabled=auto_enabled)
+            except ValueError as exc:
+                return None, str(exc), gr.update(interactive=True), gr.update(interactive=True), str(exc)
+            w, h = fit.size
+            prepared, summary = preview(operation, source, w, h, enabled)
         if prepared is not None and automatic:
-            return prepared, summary, gr.update(value=prepared.width, interactive=False), gr.update(value=prepared.height, interactive=False)
-        return prepared, summary, gr.update(interactive=not automatic), gr.update(interactive=not automatic)
+            return prepared, summary, gr.update(value=prepared.width, interactive=False), gr.update(value=prepared.height, interactive=False), f"Output {prepared.width} × {prepared.height} px · follows the prepared reference."
+        return prepared, summary, gr.update(value=w, interactive=not automatic), gr.update(value=h, interactive=not automatic), OutputSize.plan(w, h, enabled=auto_enabled).summary()
 
-    for component in (mode, image, resize_input):
-        component.change(reference_changed, [mode, image, width, height, resize_input],
-                         [prepared_preview, sizing, width, height], queue=False, api_name=False)
+    for component in (mode, image, resize_input, auto_output):
+        component.change(reference_changed, [mode, image, width, height, resize_input, auto_output],
+                         [prepared_preview, sizing, width, height, output_sizing], queue=False, api_name=False)
     for component in (width, height):
-        component.input(preview, [mode, image, width, height, resize_input], [prepared_preview, sizing],
+        component.blur(reference_changed, [mode, image, width, height, resize_input, auto_output], [prepared_preview, sizing, width, height, output_sizing],
                          queue=False, api_name=False)
 
-    def execute(operation, text, neg, w, h, count, cfg, amount, random_seed, source, resize=True, progress=gr.Progress()):
+    def execute(operation, text, neg, w, h, count, cfg, amount, random_seed, source, resize=True, automatic=True, progress=gr.Progress()):
         try:
             from diffusion_editor.demo.app import _integer
-            request = SDXLRequest(operation, text, neg, _integer(w, "Width"), _integer(h, "Height"),
+            dimensions = (1024, 1024) if operation == "img2img" and resize else OutputSize.plan(w, h, enabled=automatic).size
+            request = SDXLRequest(operation, text, neg, *dimensions,
                                   _integer(count, "Steps"), cfg, amount, _integer(random_seed, "Seed"), resize)
             result = service.run(request, source, progress=lambda fraction, message: progress(fraction, desc=message))
             saved = "Executed settings: `" + json.dumps(result.report["request"], ensure_ascii=True) + "`"

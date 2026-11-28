@@ -10,6 +10,7 @@ from diffusion_editor.demo.flux_service import FluxRequest, request_digest
 from diffusion_editor.demo.workspace_state import integer
 from diffusion_editor.demo.image_fit import ImageFit
 from diffusion_editor.demo.inputs import normalize_image
+from diffusion_editor.demo.output_size import OutputSize
 
 logger = logging.getLogger(__name__)
 
@@ -25,16 +26,19 @@ def build_flux_tab(gr: Any, service: Any, coffee: Image.Image) -> None:
                     original = gr.Image(type="pil", image_mode="RGB", format="png", sources=["upload"],
                                         label="Reference image", height=200, elem_id="flux-reference")
                     fit_reference = gr.Checkbox(True, label="Fit reference to model (shrink / pad)", elem_id="flux-fit")
-                    size_info = gr.Markdown("Automatic fitting is on: shrink if needed and pad to multiples of 16. Reference and output sizes may differ.", elem_id="flux-sizing")
+                    size_info = gr.Markdown("Automatic fitting is on: shrink if needed and pad to multiples of 16.", elem_id="flux-sizing")
                     reference_preview = gr.Image(type="pil", format="png", height=200, interactive=False,
                                                  label="Reference sent to FLUX", elem_id="flux-prepared-reference")
                     example = gr.Button("Load coffee example (fit to model)", size="sm", elem_id="flux-example")
                     gr.Markdown("Describe the change in the instruction. This edits the whole image; it does not use a spatial mask.")
+                    follow_reference = gr.Checkbox(True, label="Match output to prepared reference", elem_id="flux-follow-reference")
                 prompt = gr.Textbox(label="Prompt / editing instruction", lines=4, elem_id="flux-prompt",
                                    value="A photograph of a red ceramic mug on a wooden table, soft daylight, a plain neutral background.")
                 with gr.Row():
-                    width = gr.Slider(64, 1024, value=512, step=16, label="Output width", min_width=100)
-                    height = gr.Slider(64, 1024, value=512, step=16, label="Output height", min_width=100)
+                    width = gr.Number(512, precision=0, label="Output width", min_width=100, elem_id="flux-width")
+                    height = gr.Number(512, precision=0, label="Output height", min_width=100, elem_id="flux-height")
+                auto_output = gr.Checkbox(True, label="Adapt output size to model", elem_id="flux-auto-output")
+                output_sizing = gr.Markdown(OutputSize.plan(512, 512, alignment=16).summary(), elem_id="flux-output-sizing")
                 seed = gr.Number(42, precision=0, label="Seed", elem_id="flux-seed")
                 gr.Markdown("Distilled Klein 4B · protected INT8 · 4 steps · guidance 1", elem_classes="workspace-summary")
             run = gr.Button("Run FLUX", variant="primary", elem_id="flux-run")
@@ -51,16 +55,22 @@ def build_flux_tab(gr: Any, service: Any, coffee: Image.Image) -> None:
             with gr.Accordion("Run details", open=False):
                 gr.Markdown("FLUX reference backend. The archive preserves the literal prompt, input image, model revision and quantization settings. Judge editing quality separately from successful execution.")
                 report = gr.JSON(label="Executed FLUX request and runtime", elem_id="flux-report")
-    controls = [operation, prompt, width, height, seed, original, fit_reference]
+    controls = [operation, prompt, width, height, seed, original, fit_reference, auto_output, follow_reference]
 
-    def request(mode, text, w, h, number, fit=True):
-        return FluxRequest(mode, text, integer(w, "Width"), integer(h, "Height"), integer(number, "Seed"), fit)
+    def output_plan(mode, image, w, h, fit, automatic, follow):
+        if mode == "Edit image" and follow and image is not None:
+            w, h = ImageFit.plan(normalize_image(image).size, enabled=fit, alignment=16).canvas_size
+        return OutputSize.plan(w, h, alignment=16, enabled=automatic)
 
-    def association(mode, text, w, h, number, image, fit, previous):
+    def request(mode, text, w, h, number, image=None, fit=True, automatic=True, follow=True):
+        output = output_plan(mode, image, w, h, fit, automatic, follow)
+        return FluxRequest(mode, text, *output.size, integer(number, "Seed"), fit)
+
+    def association(mode, text, w, h, number, image, fit, automatic, follow, previous):
         if previous is None:
             return "No completed FLUX run yet."
         try:
-            current = request_digest(request(mode, text, w, h, number, fit), image)
+            current = request_digest(request(mode, text, w, h, number, image, fit, automatic, follow), image)
         except ValueError:
             current = None
         prefix = "Completed" if current == previous["digest"] else "Settings changed — showing previous result"
@@ -80,14 +90,30 @@ def build_flux_tab(gr: Any, service: Any, coffee: Image.Image) -> None:
 
     original.change(preview, [original, fit_reference], [reference_preview, size_info], queue=False, api_name=False)
     fit_reference.change(preview, [original, fit_reference], [reference_preview, size_info], queue=False, api_name=False)
+    def adapt_output(mode, image, w, h, fit, automatic, follow):
+        locked = mode == "Edit image" and follow and image is not None
+        try:
+            plan = output_plan(mode, image, w, h, fit, automatic, follow)
+            return (gr.update(value=plan.size[0], interactive=not locked),
+                    gr.update(value=plan.size[1], interactive=not locked),
+                    plan.summary() + (" Follows the prepared reference." if locked else " Independent output dimensions."))
+        except ValueError as exc:
+            return gr.update(interactive=not locked), gr.update(interactive=not locked), str(exc)
+
+    sizing_inputs = [operation, original, width, height, fit_reference, auto_output, follow_reference]
+    sizing_outputs = [width, height, output_sizing]
+    for component in (operation, original, fit_reference, auto_output, follow_reference):
+        component.change(adapt_output, sizing_inputs, sizing_outputs, queue=False, api_name=False)
+    for component in (width, height):
+        component.blur(adapt_output, sizing_inputs, sizing_outputs, queue=False, api_name=False)
     for control in controls:
         control.change(association, controls + [saved], badge, queue=False, api_name=False)
 
     outputs = [result_image, status, report, png, report_file, archive, saved]
 
-    def execute(mode, text, w, h, number, image, fit, progress=gr.Progress()):
+    def execute(mode, text, w, h, number, image, fit=True, automatic=True, follow=True, progress=gr.Progress()):
         try:
-            result = service.run(request(mode, text, w, h, number, fit), image,
+            result = service.run(request(mode, text, w, h, number, image, fit, automatic, follow), image,
                                  progress=lambda fraction, message: progress(fraction, desc=message))
             return (result.image, result.status, result.report, result.result_file, result.report_file,
                     result.archive_file, {"digest": result.digest, "run_id": result.run_id})

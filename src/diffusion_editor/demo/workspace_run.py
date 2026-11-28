@@ -13,6 +13,7 @@ from PIL import Image
 from diffusion_editor.demo.image_fit import prepare_upload, resolve_fitted_mask
 from diffusion_editor.demo.service import DemoRequest, GenerationRequest
 from diffusion_editor.demo.forward_service import ForwardRequest
+from diffusion_editor.demo.output_size import OutputSize, fit_margins
 from diffusion_editor.demo.ui_state import CONTROL, DDIM, EDIT, VAE, validate_outputs
 from diffusion_editor.demo.workspace_state import integer, settings_digest
 
@@ -36,11 +37,25 @@ class WorkspaceResult:
         return Path(self.result_file).parent.name
 
 
+def workspace_digest(task: str, values: dict) -> str:
+    """Associate results with effective geometry even when Run overtakes blur."""
+    effective = dict(values)
+    if task == "generate":
+        effective["width"], effective["height"] = OutputSize.plan(
+            values["width"], values["height"], enabled=values.get("auto_output", True)).size
+    elif task == "extend":
+        prepared = prepare_upload(values["image"], values.get("prepared"), enabled=values["fit"])
+        margins = fit_margins(prepared.image.size, *(values[key] for key in ("left", "right", "top", "bottom")),
+                              enabled=values.get("auto_output", True))
+        effective.update(zip(("left", "right", "top", "bottom"), margins))
+    return settings_digest(effective)
+
+
 def execute_task(service: Any, task: str, values: dict, notify: Callable) -> WorkspaceResult:
     """Keep UI provenance alongside, without rewriting the backend report/evidence."""
     result = _execute_task(service, task, values, notify)
     directory = Path(result.result_file).parent
-    manifest = {"task": task, "run_id": result.run_id, "settings_digest": settings_digest(values),
+    manifest = {"task": task, "run_id": result.run_id, "settings_digest": workspace_digest(task, values),
                 "source_prompt": result.source_prompt, "target_prompt": result.target_prompt,
                 "output_png_sha256": hashlib.sha256(Path(result.result_file).read_bytes()).hexdigest(),
                 "generation_request": result.report["request"],
@@ -75,8 +90,10 @@ def _execute_task(service: Any, task: str, values: dict, notify: Callable) -> Wo
     common = dict(steps=integer(values["steps"], "Steps"), guidance=values["guidance"],
                   seed=integer(values["seed"], "Seed"), negative_prompt=values["negative"])
     if task == "generate":
+        fit = OutputSize.plan(values["width"], values["height"], enabled=values.get("auto_output", True))
         result = service.generate(GenerationRequest(prompt=values["prompt"],
-            width=integer(values["width"], "Width"), height=integer(values["height"], "Height"), **common), progress=notify)
+            width=fit.size[0], height=fit.size[1], **common), progress=notify)
+        result.report = dict(result.report) | {"workspace": {"output_sizing": fit.to_dict()}}
         return WorkspaceResult(None, result.image, None, None, [], result.status, result.report,
                                result.result_file, result.archive_file, "", values["prompt"])
     prepared = prepare_upload(values["image"], values.get("prepared"), enabled=values["fit"])
@@ -89,9 +106,12 @@ def _execute_task(service: Any, task: str, values: dict, notify: Callable) -> Wo
         if local:
             mask, _, _ = resolve_fitted_mask(prepared, values["mask_source"], values["uploaded_mask"],
                                              values["paint"], binary=not values["soft"])
+        margins = tuple(integer(values[key], key.title()) for key in ("left", "right", "top", "bottom"))
+        if task == "extend":
+            margins = fit_margins(prepared.image.size, *margins, enabled=values.get("auto_output", True))
         request = ForwardRequest(mode="outpaint" if task == "extend" else "inpaint" if local else "img2img",
             prompt=values["prompt"], strength=values["strength"], **common, **masking,
-            **{key: integer(values[key], key.title()) for key in ("left", "right", "top", "bottom", "overlap")},
+            **dict(zip(("left", "right", "top", "bottom"), margins)), overlap=integer(values["overlap"], "Overlap"),
             fill=values["fill"])
         # Resolve Draw against the prepared surface once, then pass explicit aligned weights.
         result = service.forward_edit(prepared.image, mask, None, replace(request, mask_source="Upload"), progress=notify)
@@ -104,6 +124,10 @@ def _execute_task(service: Any, task: str, values: dict, notify: Callable) -> Wo
         report["workspace"] = {"preprocessing": prepared.fit.to_dict(), "original_pixels_sha256": prepared.original_digest,
                                "canvas_pixels_sha256": prepared.canvas_digest,
                                "mask_input": values["mask_source"] if local else None}
+        if task == "extend":
+            report["workspace"]["output_sizing"] = {"enabled": values.get("auto_output", True),
+                "requested_margins_lrtb": [values[key] for key in ("left", "right", "top", "bottom")],
+                "effective_margins_lrtb": margins, "canvas_size": result.edited.size}
         return WorkspaceResult(result.canvas, result.edited, requested, result.mask,
             [(result.raw, "Before pixel compositing")], result.status, report, result.result_file,
             result.archive_file, "", values["prompt"])
