@@ -24,8 +24,8 @@ def build_flux_tab(gr: Any, service: Any, coffee: Image.Image) -> None:
                 with gr.Group(visible=False) as reference_group:
                     original = gr.Image(type="pil", image_mode="RGB", format="png", sources=["upload"],
                                         label="Reference image", height=200, elem_id="flux-reference")
-                    fit_reference = gr.Checkbox(False, label="Fit reference to model (shrink / pad)", elem_id="flux-fit")
-                    size_info = gr.Markdown("Upload a reference image. Fitting is off by default.", elem_id="flux-sizing")
+                    fit_reference = gr.Checkbox(True, label="Fit reference to model (shrink / pad)", elem_id="flux-fit")
+                    size_info = gr.Markdown("Automatic fitting is on: shrink if needed and pad to multiples of 16. Reference and output sizes may differ.", elem_id="flux-sizing")
                     reference_preview = gr.Image(type="pil", format="png", height=200, interactive=False,
                                                  label="Reference sent to FLUX", elem_id="flux-prepared-reference")
                     example = gr.Button("Load coffee example (fit to model)", size="sm", elem_id="flux-example")
@@ -53,7 +53,7 @@ def build_flux_tab(gr: Any, service: Any, coffee: Image.Image) -> None:
                 report = gr.JSON(label="Executed FLUX request and runtime", elem_id="flux-report")
     controls = [operation, prompt, width, height, seed, original, fit_reference]
 
-    def request(mode, text, w, h, number, fit=False):
+    def request(mode, text, w, h, number, fit=True):
         return FluxRequest(mode, text, integer(w, "Width"), integer(h, "Height"), integer(number, "Seed"), fit)
 
     def association(mode, text, w, h, number, image, fit, previous):
