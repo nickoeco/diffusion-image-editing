@@ -8,6 +8,17 @@ SDXL UI exposes generation and Img2Img; inversion/calibration are not exposed.
 Components move sequentially between CPU and CUDA; the VAE remains FP32. See
 [SDXL contracts and evidence](sdxl.md).
 
+November 27 input maintenance: SDXL Img2Img provides an enabled-by-default UI
+reference-fit switch, a prepared-input preview, Lanczos shrink above a 1024-pixel
+longest side and replicated right/bottom edge padding to multiples of 8 (minimum
+64 per side). Like SD 1.5, it never upscales content. Output dimensions follow the
+prepared reference, and the UI locks the width/height fields while fitting is
+enabled. The worker records both input
+artifacts and their hashes, and the service verifies the transform before
+publishing results. CLI/request objects retain strict matching unless
+`resize_input=true`. FLUX's existing reference-fit checkbox now defaults on in
+the UI; its output dimensions remain independent of reference dimensions.
+
 Phases 1–7 implement VAE/text conditioning, DDIM inversion, reverse sampling,
 manual CFG, reconstruction, global/local editing, Gradio and reproducible evaluation.
 `models/sd_backend.py::SDBackend.load` loads model configuration and weights;
@@ -615,7 +626,7 @@ PNG, worker JSON, UI association JSON, request configuration and original/prepar
 reference images are archived. The fixed defaults are four steps and guidance 1.
 
 Reference fitting reuses `ImageFit` with alignment 16. It is explicit, defaults
-off, displays source/content/canvas sizes and never crops. The coffee-example
+on in the UI, displays source/content/canvas sizes and never crops. The coffee-example
 button explicitly enables fitting: 600x400 becomes 608x400 with eight replicated
 edge pixels on the right. The input fingerprint binds the oriented RGB original
 and the fitting switch; preparation metadata and the original pixels remain in

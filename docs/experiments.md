@@ -1,5 +1,34 @@
 # Experiments
 
+The initial November 27 Img2Img resize maintenance is input/UI verification, independent of
+model-quality experiments. The focused SDXL/FLUX/fitting regression suite with
+`--run-demo` passed **72 tests** (seven existing Gradio/Starlette deprecation
+warnings). It covers strict/automatic sizing, preserved input artifacts,
+transform association, synthetic CPU worker execution and HTTP output retention.
+Chrome verified the SDXL 600x400 -> 1024x683 -> 1024x1024 preview, publication of
+a synthetic result and download links, the disabled-fit mismatch warning with
+previous output retained, and FLUX's default checked fit switch. Browser outputs
+used a synthetic worker, not real SDXL/FLUX inference. No GPU/model checks or
+semantic evaluations were run for this maintenance. The first sandboxed HTTP
+attempt was interrupted because its local service was unreachable from Chrome;
+verification used an isolated loopback service outside the sandbox. Only that
+test service was stopped afterward; the user's existing service was untouched.
+
+The user subsequently requested SD 1.5-style SDXL reference fitting. This
+supersedes the requested-canvas enlargement policy above: content shrinks only
+above 1024 pixels, padding rounds to multiples of 8 (minimum 64 per side), and
+output dimensions follow the prepared reference. The earlier 1024x683 preview
+is historical verification of the superseded behavior, not the current default.
+The updated focused SDXL/FLUX/fitting suite passed **78 tests** with `--run-demo`
+(seven existing deprecation warnings). Offline geometry tests compare the SDXL
+policy with SD 1.5, verify padding without content enlargement, and exercise a
+synthetic CPU worker with 119x79 content on a 120x80 canvas and matching SDXL size
+IDs. Chrome verified the 600x400 reference staying 600x400, automatic read-only
+output dimensions, editable fields when fitting is disabled, and publication of
+a synthetic 600x400 result with matching executed settings and download links.
+The isolated verification server was stopped afterward. Real model/GPU quality
+checks were not run for this policy change.
+
 The separate [SDXL integration](sdxl.md) uses the pinned official Base 1.0
 checkpoint and custom DDIM. Its technical loading/generation/Img2Img smoke checks
 are independent of the twelve-case semantic acceptance study. They do not

@@ -6,6 +6,15 @@ orchestrators without modifying SD 1.5 mathematics. The UI shares the inference
 lock with SD/FLUX, releases cached SD components, and starts an offline worker
 that exits after each request. See [SDXL](sdxl.md).
 
+SDXL input resizing is explicit preprocessing in `utils/image_resize.py`, with
+`sdxl_inputs.py` resolving reference-derived output dimensions for the preview,
+service validation and CLI worker. Like SD 1.5, it shrinks oversized references
+only, then pads to multiples of 8; it never upscales content. It records padding
+independently of model conditioning. Original and prepared input
+artifacts remain separate. FLUX retains its independently sized reference/output
+contract and existing reference-fitting implementation; both UI fit switches
+default on. No diffusion equations or pretrained component boundaries change.
+
 Phase 0 establishes a small pretrained boundary: `SDBackend.load(ProjectConfig)`
 returns tokenizer, text encoder, VAE, U-Net, scheduler, device, dtype and configuration.
 It loads components directly, freezes parameters and enters eval mode. It performs

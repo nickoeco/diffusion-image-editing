@@ -26,6 +26,15 @@ existing work. Explain major architectural or dependency changes before making t
   pipelines in production or confuse technical smoke with semantic acceptance.
   See `docs/sdxl.md` for setup, verified capabilities and remaining limits.
 
+- User-directed Img2Img resizing (2026-11-27): SDXL's explicit UI fit switch is
+  enabled by default. Match SD 1.5 reference fitting: Lanczos shrink only when
+  the longest side exceeds 1024; never upscale content; replicate right/bottom
+  edges to multiples of 8 (at least 64 per side). Output dimensions follow the
+  prepared reference and are read-only while fitting is enabled. Keep a preview.
+  Preserve original/prepared inputs and transform/hash
+  associations. Direct requests remain strict unless `resize_input=true`.
+  FLUX's reference-fit UI switch defaults on; reference/output sizes stay independent.
+
 - User-directed FLUX Gradio integration (2026-11-19): expose the verified distilled
   Klein 4B protected INT8 reference as a separate UI backend for generation and
   instruction image editing. Its explicitly labelled reference script may use

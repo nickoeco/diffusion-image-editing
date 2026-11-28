@@ -42,7 +42,10 @@ guidance 0 still executes the unconditional branch.
 
 The U-Net receives `added_cond_kwargs` with projected pooled text and six IDs:
 `[original_height, original_width, crop_y, crop_x, target_height, target_width]`.
-No implicit resizing/cropping occurs, so crop is zero and original equals target.
+The model receives the prepared input canvas, so crop is zero and its original
+size IDs equal the target canvas dimensions. Uploaded dimensions and the explicit
+preprocessing transform are recorded separately; they are not substituted into
+these IDs after resizing. No cropping occurs.
 The loader validates cross-attention and additional-projection dimensions.
 
 `pipelines/sdxl.py` adapts the existing generation and forward-noising classes.
@@ -76,9 +79,21 @@ Start the existing demo and select **SDXL**:
 .venv/Scripts/python.exe -m diffusion_editor.demo.app
 ```
 
-Generation defaults to 1024x1024, 30 steps, guidance 5 and seed 42. Img2Img uses
-the uploaded image's dimensions; set the width/height fields to match exactly.
-No input is silently resized. Strength 0 decodes the clean VAE latent without
+Generation defaults to 1024x1024, 30 steps, guidance 5 and seed 42. In the UI,
+Img2Img enables **Fit reference to model (shrink / pad)** by default, matching
+the SD 1.5 reference-fitting policy. It uses Lanczos to shrink only when the
+longest input side exceeds 1024 pixels, preserving aspect ratio. It then
+replicates edge pixels into right/bottom padding to reach multiples of 8 and
+at least 64 pixels per side. Content is never upscaled, stretched or cropped.
+For example, 600x400 stays 600x400; 601x399 is padded to 608x400; 2000x1000
+shrinks to 1024x512. A preview and exact sizes are displayed before running.
+Output dimensions follow the prepared reference. Width/height fields are
+read-only in this mode; they remain editable for generation and strict Img2Img.
+These padded
+pixels are part of the input and may affect the generated image; this is input
+preparation, not a masked outpainting operation. Disable fitting to require exact
+input/output dimensions manually. Output sizes remain multiples of 8 in [64,1024].
+Strength 0 decodes the prepared clean VAE latent without
 U-Net updates; it does not promise pixel-identical source reconstruction.
 
 Create a JSON file containing the `SDXLRequest` fields and use the explicit CLI:
@@ -89,8 +104,18 @@ Create a JSON file containing the `SDXLRequest` fields and use the explicit CLI:
   --output-dir outputs/sdxl-smoke/generation
 ```
 
-For Img2Img, set `mode` to `img2img` and supply `--image PATH`. The CLI validates
-dimensions before model loading. An unprepared cache fails offline by default.
+For Img2Img, set `mode` to `img2img` and supply `--image PATH`. Set
+`"resize_input": true` in the request JSON to enable the same preprocessing;
+the service and standalone CLI resolve width/height from the reference before
+sampling, regardless of the request's initial width/height values. The executed
+request and six SDXL conditioning IDs record these resolved dimensions.
+Direct `SDXLRequest`/CLI construction defaults to strict matching for compatibility
+with earlier requests. Validation and preparation occur before model loading.
+The archive retains oriented RGB `input.png`, model-ready `prepared_input.png`,
+both PNG hashes and `input_preprocessing` (source/content/canvas sizes, interpolation,
+padding and anchor). The service checks the prepared pixels against the requested
+transform. Source comparison metrics use the prepared canvas, including padding,
+rather than the original upload. An unprepared cache fails offline by default.
 The worker records prompts, seed, revision, dimensions, guidance, strength,
 training IDs, reverse work, local noise hash, output hash, execution precision,
 device placement, timings and software/device information. Source PSNR/SSIM are

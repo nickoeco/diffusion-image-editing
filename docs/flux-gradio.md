@@ -78,10 +78,11 @@ was restarted or terminated, and no acceptance ratings were changed.
 - **Edit image:** upload a reference or load the coffee example, describe the
   change, select output dimensions and run. This is instruction editing of the
   whole image; exact unrelated-pixel preservation is not guaranteed.
-- **Fit reference to model:** optional aspect-preserving shrink/right-bottom
+- **Fit reference to model:** enabled by default in the UI; aspect-preserving shrink/right-bottom
   edge padding to multiples of 16, at most 1024 pixels per side. The preview and
-  source/content/canvas dimensions are visible before inference. Fitting defaults
-  off; the explicitly labelled coffee-example action enables it. Its 600x400
+  source/content/canvas dimensions are visible before inference. Disable it to
+  require an already compatible reference. Direct `FluxRequest` construction
+  retains `fit_reference=False` for compatibility; pass `True` to opt in. The 600x400 coffee
   source becomes 608x400, with no content resizing and eight right-edge pixels.
 - Download the output PNG, UI JSON or ZIP. The ZIP retains the request, worker
   report/log, prepared reference and oriented RGB original when fitting changes

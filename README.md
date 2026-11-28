@@ -3,12 +3,16 @@
 **SDXL:** a separate SDXL Base 1.0 page supports generation and traditional
 forward-noising Img2Img with our existing custom DDIM sampler and manual CFG.
 It adds dual CLIP conditioning, an FP32 VAE and sequential component placement.
+Img2Img reference fitting automatically shrinks oversized uploads and pads to
+multiples of 8 without upscaling content. Output follows the prepared reference;
+a visible preview and an optional strict-dimension mode are available.
 See [SDXL setup, commands and verification](docs/sdxl.md).
 
 **FLUX Gradio reference:** the UI now includes a separate **FLUX** page for the
 locally prepared distilled Klein 4B protected INT8 model. It supports generation
 and instruction image editing, with progress, PNG/JSON/ZIP downloads and explicit
-reference-image fitting. See [FLUX Gradio setup and verification](docs/flux-gradio.md).
+reference-image fitting enabled by default. FLUX reference and output dimensions
+may differ. See [FLUX Gradio setup and verification](docs/flux-gradio.md).
 The existing custom SD1.5/DDIM tasks retain their algorithms and controls.
 
 A Computer Vision course project using pretrained Stable Diffusion 1.5 with custom

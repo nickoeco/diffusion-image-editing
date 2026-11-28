@@ -39,7 +39,10 @@ concurrent export/reset reads of temporary files while keeping paint changes
 associated with the correct run.
 
 Source dimensions and prepared dimensions appear before drawing. Fitting is
-explicit and defaults off across tasks. Enabling fitting reuses the existing
+explicit and defaults off for the SD 1.5 tasks. The separate SDXL and FLUX pages
+default their visible input-fit switches on as of November 27; see
+[SDXL canvas preparation](sdxl.md) and [FLUX reference fitting](flux-gradio.md).
+Enabling SD 1.5 fitting reuses the existing
 aspect-preserving shrink/right-bottom edge-pad policy; original/content/canvas
 geometry is displayed below the work surface. Source replacement, example reload
 or fitting changes reset both masks, with a status message. Existing strict core

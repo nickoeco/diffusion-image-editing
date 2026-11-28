@@ -1,5 +1,10 @@
 # Development roadmap
 
+November 27 Img2Img maintenance: SDXL reference fitting now follows SD 1.5's
+shrink-only/8-pixel-padding policy, with reference-derived output sizes and previews, plus
+default-enabled FLUX reference fitting. This does not advance a research phase
+or change semantic acceptance gates. See [SDXL](sdxl.md) and [FLUX](flux-gradio.md).
+
 User-directed SDXL integration, November 21: add a separate Base 1.0 backend
 with dual-CLIP conditioning and size IDs, reusing our custom DDIM generation and
 forward-noising code. Expose generation and Img2Img in an offline worker UI;
