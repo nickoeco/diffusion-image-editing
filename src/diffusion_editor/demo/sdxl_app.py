@@ -1,9 +1,10 @@
 """Separate SDXL workspace; leave established SD 1.5 and FLUX controls intact."""
-from dataclasses import asdict
 import json
 from typing import Any
 
 from diffusion_editor.sdxl_config import SDXLRequest
+from diffusion_editor.demo.inputs import normalize_image
+from diffusion_editor.sdxl_inputs import resolve_sdxl_input
 
 
 def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
@@ -18,12 +19,18 @@ def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
             with gr.Row():
                 width = gr.Number(1024, precision=0, label="SDXL width")
                 height = gr.Number(1024, precision=0, label="SDXL height")
+            with gr.Group(visible=False) as resizing:
+                resize_input = gr.Checkbox(True, label="Fit reference to model (shrink / pad)", elem_id="sdxl-resize")
+                sizing = gr.Markdown("Shrink only above 1024 pixels; pad to multiples of 8. Output follows the prepared reference.", elem_id="sdxl-sizing")
+                prepared_preview = gr.Image(type="pil", format="png", interactive=False, height=180,
+                                            label="Prepared SDXL input", elem_id="sdxl-prepared-input")
             steps = gr.Slider(1, 100, value=30, step=1, label="SDXL steps")
             guidance = gr.Slider(0, 20, value=5, step=0.5, label="SDXL guidance")
             strength = gr.Slider(0, 1, value=0.65, step=0.05, label="SDXL Img2Img strength", visible=False)
             seed = gr.Number(42, precision=0, label="SDXL seed")
-            gr.Markdown("Img2Img keeps the uploaded dimensions; set width and height to match. "
-                        "No automatic resize. The worker loads cached weights per run and releases them on exit.")
+            gr.Markdown("Img2Img reference fitting shrinks oversized images and pads to multiples of 8, without upscaling content. "
+                        "Output dimensions follow the prepared reference. Disable fitting to set matching dimensions manually. Original and prepared inputs are saved. "
+                        "The worker loads cached weights per run and releases them on exit.")
             run = gr.Button("Run SDXL", variant="primary", elem_id="sdxl-run")
         with gr.Column(elem_classes="workspace-stage"):
             result_image = gr.Image(type="pil", label="SDXL result", interactive=False, elem_id="sdxl-result")
@@ -34,17 +41,44 @@ def build_sdxl_tab(gr: Any, service: Any, coffee: Any) -> None:
                 archive = gr.File(label="SDXL archive", interactive=False)
                 report_file = gr.File(label="SDXL JSON", interactive=False)
             report = gr.JSON(label="SDXL executed settings and report")
-    controls = [mode, prompt, negative, width, height, steps, guidance, strength, seed, image]
-    mode.change(lambda value: (gr.update(visible=value == "img2img"), gr.update(visible=value == "img2img")),
-                mode, [image, strength], queue=False, api_name=False)
+    controls = [mode, prompt, negative, width, height, steps, guidance, strength, seed, image, resize_input]
+    mode.change(lambda value: tuple(gr.update(visible=value == "img2img") for _ in range(3)),
+                mode, [image, strength, resizing], queue=False, api_name=False)
 
-    def execute(operation, text, neg, w, h, count, cfg, amount, random_seed, source, progress=gr.Progress()):
+    def preview(operation, source, w, h, enabled):
+        if operation != "img2img" or source is None:
+            return None, "Upload an image to preview the input transform."
+        try:
+            from diffusion_editor.demo.app import _integer
+            request = SDXLRequest(mode="img2img", width=1024 if enabled else _integer(w, "Width"),
+                                  height=1024 if enabled else _integer(h, "Height"), resize_input=enabled)
+            original = normalize_image(source)
+            request, fit = resolve_sdxl_input(request, original.size)
+            return fit.image(original), fit.summary()
+        except ValueError as exc:
+            return None, str(exc)
+
+    def reference_changed(operation, source, w, h, enabled):
+        prepared, summary = preview(operation, source, w, h, enabled)
+        automatic = operation == "img2img" and enabled
+        if prepared is not None and automatic:
+            return prepared, summary, gr.update(value=prepared.width, interactive=False), gr.update(value=prepared.height, interactive=False)
+        return prepared, summary, gr.update(interactive=not automatic), gr.update(interactive=not automatic)
+
+    for component in (mode, image, resize_input):
+        component.change(reference_changed, [mode, image, width, height, resize_input],
+                         [prepared_preview, sizing, width, height], queue=False, api_name=False)
+    for component in (width, height):
+        component.input(preview, [mode, image, width, height, resize_input], [prepared_preview, sizing],
+                         queue=False, api_name=False)
+
+    def execute(operation, text, neg, w, h, count, cfg, amount, random_seed, source, resize=True, progress=gr.Progress()):
         try:
             from diffusion_editor.demo.app import _integer
             request = SDXLRequest(operation, text, neg, _integer(w, "Width"), _integer(h, "Height"),
-                                  _integer(count, "Steps"), cfg, amount, _integer(random_seed, "Seed"))
+                                  _integer(count, "Steps"), cfg, amount, _integer(random_seed, "Seed"), resize)
             result = service.run(request, source, progress=lambda fraction, message: progress(fraction, desc=message))
-            saved = "Executed settings: `" + json.dumps(asdict(request), ensure_ascii=True) + "`"
+            saved = "Executed settings: `" + json.dumps(result.report["request"], ensure_ascii=True) + "`"
             return result.image, result.status, result.result_file, result.archive_file, result.report_file, result.report, saved
         except Exception as exc:
             return gr.skip(), f"Failed: {type(exc).__name__}: {exc}. Previous results were retained.", *([gr.skip()] * 5)

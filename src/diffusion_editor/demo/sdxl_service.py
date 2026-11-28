@@ -16,6 +16,7 @@ from PIL import Image
 
 from diffusion_editor.demo.inputs import normalize_image
 from diffusion_editor.sdxl_config import SDXLRequest
+from diffusion_editor.sdxl_inputs import resolve_sdxl_input
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -75,8 +76,9 @@ class SDXLDemoService:
         if not config.local_files_only:
             raise ValueError("The SDXL demo requires offline cached weights.")
         source = normalize_image(image) if request.mode == "img2img" else None
-        if source is not None and source.size != (request.width, request.height):
-            raise ValueError(f"Input is {source.width}×{source.height}; set matching output dimensions or explicitly resize the input.")
+        fit = None
+        if source is not None:
+            request, fit = resolve_sdxl_input(request, source.size)
         notify = progress or (lambda fraction, message: None)
         with self.owner.external_inference():
             directory = self.owner.output_dir / "sdxl" / uuid4().hex
@@ -88,6 +90,7 @@ class SDXLDemoService:
                        "--output-dir", str(directory)]
             if source is not None:
                 source.save(directory / "input.png")
+                input_digest = hashlib.sha256((directory / "input.png").read_bytes()).hexdigest()
                 command.extend(["--image", str(directory / "input.png")])
             try:
                 notify(0.02, "Starting isolated SDXL worker; other models were released")
@@ -100,8 +103,18 @@ class SDXLDemoService:
                     raise RuntimeError("SDXL worker report does not match the requested settings.")
                 if report.get("output_png_sha256") != hashlib.sha256(output_path.read_bytes()).hexdigest():
                     raise RuntimeError("SDXL output hash does not match its report.")
-                if source is not None and report.get("input_png_sha256") != hashlib.sha256((directory / "input.png").read_bytes()).hexdigest():
+                if source is not None and (report.get("input_png_sha256") != input_digest
+                        or hashlib.sha256((directory / "input.png").read_bytes()).hexdigest() != input_digest):
                     raise RuntimeError("SDXL input hash does not match its report.")
+                if fit is not None and request.resize_input:
+                    if report.get("input_preprocessing") != fit.to_dict():
+                        raise RuntimeError("SDXL input preprocessing does not match the requested resize.")
+                    prepared_path = directory / "prepared_input.png"
+                    if report.get("prepared_input_png_sha256") != hashlib.sha256(prepared_path.read_bytes()).hexdigest():
+                        raise RuntimeError("SDXL prepared input hash does not match its report.")
+                    with Image.open(prepared_path) as prepared:
+                        if prepared.size != fit.canvas_size or prepared.convert("RGB").tobytes() != fit.image(source).tobytes():
+                            raise RuntimeError("SDXL prepared input does not match the requested transform.")
                 with Image.open(output_path) as opened:
                     output = opened.convert("RGB")
                 if output.size != (request.width, request.height):

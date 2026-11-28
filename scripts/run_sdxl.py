@@ -27,7 +27,16 @@ def main() -> None:
     config = replace(load_config(args.config), device="cuda", local_files_only=not args.allow_download)
     if (request.mode == "img2img") != (args.image is not None):
         parser.error("Supply --image exactly when mode is img2img.")
-    from PIL import Image
+    from PIL import Image, ImageOps
+    from diffusion_editor.sdxl_inputs import resolve_sdxl_input
+
+    original = source = fit = None
+    if args.image:
+        with Image.open(args.image) as opened:
+            original = ImageOps.exif_transpose(opened).convert("RGB")
+        request, fit = resolve_sdxl_input(request, original.size)
+        source = fit.image(original)
+
     import torch
     from diffusion_editor.models.sdxl_backend import SDXLBackend
     from diffusion_editor.pipelines.sdxl import SDXLForwardEditingPipeline, SDXLGenerationPipeline
@@ -37,12 +46,6 @@ def main() -> None:
     def notify(fraction: float, message: str) -> None:
         print("SDXL_PROGRESS " + json.dumps({"fraction": fraction, "message": message}), flush=True)
 
-    source = None
-    if args.image:
-        with Image.open(args.image) as opened:
-            source = opened.convert("RGB")
-        if source.size != (request.width, request.height):
-            raise ValueError("Input dimensions must equal the requested dimensions; resize explicitly before running.")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     notify(0.08, "Loading pinned SDXL components")
@@ -68,7 +71,8 @@ def main() -> None:
     target = args.output_dir / "output.png"
     tensor_to_images(output)[0].save(target)
     if source is not None:
-        source.save(args.output_dir / "input.png")
+        original.save(args.output_dir / "input.png")
+        source.save(args.output_dir / "prepared_input.png")
         tensor_to_images(result.vae_reconstruction)[0].save(args.output_dir / "vae.png")
     initial = result.initial_latent if source is None else result.noise
     report = {"backend": "sdxl_base_1_0", "method": "custom_ddim_eta0_cfg", "config": config.to_dict(),
@@ -90,9 +94,12 @@ def main() -> None:
         "metrics": None, "acceptance": "Technical smoke only; semantic acceptance has not been established."}
     if source is not None:
         report["input_png_sha256"] = hashlib.sha256((args.output_dir / "input.png").read_bytes()).hexdigest()
+        report["prepared_input_png_sha256"] = hashlib.sha256((args.output_dir / "prepared_input.png").read_bytes()).hexdigest()
+        report["input_preprocessing"] = fit.to_dict()
         from diffusion_editor.evaluation.metrics import reconstruction_metrics
         report["source_comparison"] = {**reconstruction_metrics(result.original, output),
-            "note": "Source similarity is not semantic editing acceptance."}
+            "coordinate_space": "prepared_input_canvas",
+            "note": "Compared against the prepared input, including padding. Source similarity is not semantic editing acceptance."}
         # Exact agreement is represented without invalid JSON Infinity literals.
         import math
         if not math.isfinite(report["source_comparison"]["psnr_db"]):

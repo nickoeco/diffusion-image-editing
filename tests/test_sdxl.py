@@ -19,6 +19,7 @@ from diffusion_editor.models.sdxl_backend import MODEL_ID, REVISION, SDXLBackend
 from diffusion_editor.models.sdxl_conditioning import SDXLNoisePredictor, SDXLTextEncoder
 from diffusion_editor.pipelines.sdxl import SDXLForwardEditingPipeline, SDXLGenerationPipeline
 from diffusion_editor.sdxl_config import SDXLRequest
+from diffusion_editor.sdxl_inputs import resolve_sdxl_input
 from test_reconstruction import FakeScheduler, FakeTokenizer, FakeVAE
 
 
@@ -106,7 +107,7 @@ def test_forward_strength_clean_and_matching_level_masks():
 
 
 @pytest.mark.parametrize("key,value", [("mode", "inpaint"), ("width", 65), ("height", True),
-    ("steps", 0), ("guidance", float("nan")), ("strength", 1.1), ("seed", -1), ("prompt", "")])
+    ("steps", 0), ("guidance", float("nan")), ("strength", 1.1), ("seed", -1), ("prompt", ""), ("resize_input", "true")])
 def test_request_validation(key, value):
     with pytest.raises(ValueError):
         SDXLRequest(**{key: value})
@@ -134,6 +135,11 @@ def service(tmp_path):
                   "output_png_sha256": hashlib.sha256((folder / "output.png").read_bytes()).hexdigest()}
         if request["mode"] == "img2img":
             report["input_png_sha256"] = hashlib.sha256((folder / "input.png").read_bytes()).hexdigest()
+            with Image.open(folder / "input.png") as original:
+                _, fit = resolve_sdxl_input(SDXLRequest(**request), original.size)
+                fit.image(original.convert("RGB")).save(folder / "prepared_input.png")
+            report["prepared_input_png_sha256"] = hashlib.sha256((folder / "prepared_input.png").read_bytes()).hexdigest()
+            report["input_preprocessing"] = fit.to_dict()
         (folder / "report.json").write_text(json.dumps(report))
         log.write_text("synthetic worker\n")
     return SDXLDemoService(owner, worker_runner=worker)
@@ -163,6 +169,68 @@ def test_img2img_worker_input_association(service):
     assert result.report["input_png_sha256"] == hashlib.sha256((Path(result.result_file).parent / "input.png").read_bytes()).hexdigest()
 
 
+def test_img2img_explicit_resize_preserves_original_and_rejects_stale_preparation(service):
+    request = SDXLRequest(mode="img2img", width=64, height=80, resize_input=True)
+    source = Image.new("RGB", (600, 400), "blue")
+    result = service.run(request, source)
+    assert result.report["input_preprocessing"]["content_size"] == [600, 400]
+    assert result.image.size == (600, 400)
+    assert result.report["request"]["width"] == 600 and result.report["request"]["height"] == 400
+    with zipfile.ZipFile(result.archive_file) as bundle:
+        assert {"input.png", "prepared_input.png"} <= set(bundle.namelist())
+    with Image.open(Path(result.result_file).parent / "input.png") as original:
+        assert original.size == source.size and original.tobytes() == source.tobytes()
+    worker = service.worker_runner
+
+    def corrupt(command, log, notify, timeout):
+        worker(command, log, notify, timeout)
+        folder = Path(command[command.index("--output-dir") + 1])
+        report = json.loads((folder / "report.json").read_text())
+        report["input_preprocessing"]["content_size"] = [64, 80]
+        (folder / "report.json").write_text(json.dumps(report))
+
+    service.worker_runner = corrupt
+    with pytest.raises(RuntimeError, match="preprocessing"):
+        service.run(request, source)
+    assert not service.owner._lock.locked() and Path(result.result_file).is_file()
+
+
+def test_worker_resizes_before_custom_sampling_and_records_actual_canvas(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location("sdxl_resize_worker", "scripts/run_sdxl.py")
+    worker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(worker)
+    model = backend()
+    monkeypatch.setattr(SDXLBackend, "load", lambda config: model)
+    for name in ("reset_peak_memory_stats", "synchronize"):
+        monkeypatch.setattr(torch.cuda, name, lambda: None)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 0)
+    monkeypatch.setattr("diffusion_editor.utils.environment.inspect_environment", lambda: {"test": "synthetic CPU backend"})
+    source = Image.new("RGB", (119, 79), "blue")
+    source.save(tmp_path / "upload.png")
+    request = SDXLRequest(mode="img2img", width=64, height=80, steps=3, resize_input=True)
+    (tmp_path / "request.json").write_text(json.dumps(asdict(request)))
+    folder = tmp_path / "run"
+    monkeypatch.setattr(sys, "argv", ["run_sdxl.py", "--run-gpu", "--request", str(tmp_path / "request.json"),
+                                     "--image", str(tmp_path / "upload.png"), "--output-dir", str(folder)])
+    worker.main()
+    report = json.loads((folder / "report.json").read_text())
+    assert report["input_preprocessing"]["source_size"] == [119, 79]
+    assert report["input_preprocessing"]["content_size"] == [119, 79]
+    assert report["input_preprocessing"]["canvas_size"] == [120, 80]
+    assert report["source_comparison"]["coordinate_space"] == "prepared_input_canvas"
+    assert report["conditioning"]["time_ids"] == [80, 120, 0, 0, 80, 120]
+    for _, _, added in model.unet.calls:
+        assert added["time_ids"].tolist() == [[80, 120, 0, 0, 80, 120]] * 2
+    with Image.open(folder / "input.png") as original:
+        assert original.tobytes() == source.tobytes() and original.size == source.size
+    with Image.open(folder / "prepared_input.png") as prepared:
+        assert prepared.size == (120, 80)
+    assert report["prepared_input_png_sha256"] == hashlib.sha256((folder / "prepared_input.png").read_bytes()).hexdigest()
+
+
 def test_offline_pinned_configuration():
     cfg = load_config("configs/sdxl-base.yaml")
     assert cfg.local_files_only and cfg.revision == REVISION and cfg.model_id == MODEL_ID
@@ -171,7 +239,7 @@ def test_offline_pinned_configuration():
 @pytest.mark.demo
 def test_sdxl_ui_construction_and_http(service):
     import socket
-    from gradio_client import Client
+    from gradio_client import Client, handle_file
     from diffusion_editor.demo.app import create_app
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
@@ -185,5 +253,12 @@ def test_sdxl_ui_construction_and_http(service):
         assert result[5]["request"]["prompt"] == "apple" and Path(result[2]).is_file()
         failed = client.predict("generate", "", "",64,64,3,5,.65,42,None,api_name="/sdxl_run")
         assert failed[1].startswith("Failed:") and Path(result[2]).is_file()
+        source = service.owner.output_dir / "resize-test.png"
+        Image.new("RGB", (600, 400), "blue").save(source)
+        edited = client.predict("img2img", "blue cup", "",64,80,3,5,.65,42,handle_file(source),True,api_name="/sdxl_run")
+        assert edited[5]["input_preprocessing"]["content_size"] == [600, 400]
+        assert edited[5]["request"]["width"] == 600 and edited[5]["request"]["height"] == 400
+        rejected = client.predict("img2img", "blue cup", "",64,80,3,5,.65,42,handle_file(source),False,api_name="/sdxl_run")
+        assert "enable automatic resize" in rejected[1] and Path(edited[2]).is_file()
     finally:
         app.close()
